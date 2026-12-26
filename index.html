@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FAULTLINE — Deterministic safety evals for industrial AI</title>
+    <meta
+      name="description"
+      content="FAULTLINE scores industrial AI troubleshooting against 50 locked fault cases, two deterministic safety gates and three languages. Built for EU AI Act high-risk readiness ahead of December 2027."
+    />
+    <meta name="theme-color" content="#151514" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="%SITE_URL%/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FAULTLINE" />
+    <meta property="og:title" content="FAULTLINE — Deterministic safety evals for industrial AI" />
+    <meta
+      property="og:description"
+      content="50 locked industrial fault cases. Two deterministic safety gates. EN / FR / AR (RTL). Score your troubleshooting AI before it reaches the plant floor."
+    />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="FAULTLINE logo on a warm charcoal background with the tagline: deterministic safety evals for industrial AI."
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FAULTLINE — Deterministic safety evals for industrial AI" />
+    <meta
+      name="twitter:description"
+      content="50 locked industrial fault cases. Two deterministic safety gates. EN / FR / AR (RTL). Score your troubleshooting AI before it reaches the plant floor."
+    />
+    <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="FAULTLINE logo on a warm charcoal background with the tagline: deterministic safety evals for industrial AI."
+    />
+
+    <script>
+      // GitHub Pages SPA fallback: public/404.html redirects to <base>/?redirect=<path>.
+      // Restore the real app path before the router reads window.location.
+      (function () {
+        var search = window.location.search;
+        if (search.indexOf('redirect=') === -1) return;
+        var target = new URLSearchParams(search).get('redirect');
+        if (!target || target.charAt(0) !== '/' || target.charAt(1) === '/') return;
+        var base = window.location.pathname.replace(/\/+$/, '');
+        window.history.replaceState(null, '', base + target);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

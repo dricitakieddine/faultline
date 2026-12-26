@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FAULTLINE — Redirecting…</title>
+    <meta name="robots" content="noindex" />
+    <script>
+      // GitHub Pages SPA fallback.
+      // Pages serves this file for any unknown path. Store the requested path in a
+      // query parameter and hand it to index.html, which restores it with
+      // history.replaceState before the app router starts.
+      (function () {
+        var base = '/faultline'; // keep in sync with `base` in vite.config.ts
+        var l = window.location;
+        var path = l.pathname;
+        if (path.indexOf(base + '/') === 0) path = path.slice(base.length);
+        else if (path === base) path = '/';
+        var target = base + '/?redirect=' + encodeURIComponent(path + l.search + l.hash);
+        l.replace(l.protocol + '//' + l.host + target);
+      })();
+    </script>
+  </head>
+  <body style="margin: 0; background: #151514; color: #f6f4f2; font-family: sans-serif">
+    <p style="padding: 24px">Redirecting to FAULTLINE…</p>
+  </body>
+</html>

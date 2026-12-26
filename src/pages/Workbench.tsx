@@ -1,0 +1,184 @@
+import { useCallback, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
+import { createTimeline } from 'animejs';
+import { useRouter } from '../router';
+import { Grader } from '../components/Grader';
+import { EvaluationStack } from '../components/Toolbox';
+import { ComparisonCard } from '../components/ComparisonCard';
+import { Coverage } from '../components/Coverage';
+import { EuReadiness } from '../components/EuReadiness';
+import { useSlidingPill } from '../hooks/useSlidingPill';
+import { useScrollReveal } from '../hooks/useScrollReveal';
+import { prefersReducedMotion } from '../lib/motion';
+import { FileText, Gauge, Shield } from '../components/Icons';
+
+type TabId = 'grader' | 'gates' | 'coverage';
+
+const tabs: {
+  id: TabId;
+  index: string;
+  label: string;
+  short: string;
+  icon: typeof FileText;
+}[] = [
+  { id: 'grader', index: '01', label: 'Live Grader', short: 'Grader', icon: FileText },
+  { id: 'gates', index: '02', label: 'Safety Gates & Rubrics', short: 'Gates', icon: Shield },
+  { id: 'coverage', index: '03', label: 'Coverage & EU AI Act', short: 'Coverage', icon: Gauge },
+];
+
+function parseTab(search: string): TabId {
+  const value = new URLSearchParams(search).get('tab');
+  return value === 'gates' || value === 'coverage' ? value : 'grader';
+}
+
+export function Workbench() {
+  const { search, navigate } = useRouter();
+  const active = parseTab(search);
+  const { containerRef, pillRef } = useSlidingPill<HTMLDivElement>(active);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const gatesRef = useScrollReveal<HTMLDivElement>();
+  const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({
+    grader: null,
+    gates: null,
+    coverage: null,
+  });
+
+  const selectTab = useCallback(
+    (id: TabId) => {
+      navigate(`/workbench?tab=${id}`);
+    },
+    [navigate],
+  );
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || prefersReducedMotion()) return;
+
+    const timeline = createTimeline({ defaults: { ease: 'out(3)', duration: 420 } });
+    timeline.add(panel, { opacity: [0, 1], y: [18, 0], duration: 460 });
+
+    return () => {
+      timeline.revert();
+    };
+  }, [active]);
+
+  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const rtl = document.documentElement.dir === 'rtl';
+    let next = index;
+
+    if (event.key === 'ArrowRight') {
+      next = rtl ? (index - 1 + tabs.length) % tabs.length : (index + 1) % tabs.length;
+    } else if (event.key === 'ArrowLeft') {
+      next = rtl ? (index + 1) % tabs.length : (index - 1 + tabs.length) % tabs.length;
+    } else if (event.key === 'Home') {
+      next = 0;
+    } else if (event.key === 'End') {
+      next = tabs.length - 1;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    const id = tabs[next].id;
+    selectTab(id);
+    window.setTimeout(() => tabRefs.current[id]?.focus(), 0);
+  };
+
+  return (
+    <div className="workbench-page">
+      <header className="page-head workbench-head">
+        <div className="container">
+          <div className="eyebrow">
+            <span className="eyebrow-idx">Workbench</span>
+            Interactive platform
+          </div>
+          <h1>Inspect the machinery.</h1>
+          <p className="page-lede">
+            Run the live grader, compare deterministic gates with a generic judge, and inspect the
+            frozen benchmark with its EU AI Act readiness checklist. Grader scores are precomputed
+            demo data.
+          </p>
+        </div>
+      </header>
+
+      <div className="container wb-tabbar-wrap">
+        <div className="wb-tabs" role="tablist" aria-label="Workbench sections" ref={containerRef}>
+          <span className="wb-tab-pill" ref={pillRef} aria-hidden="true" />
+          {tabs.map((tab, index) => {
+            const Icon = tab.icon;
+            const selected = tab.id === active;
+            return (
+              <button
+                key={tab.id}
+                ref={(node) => {
+                  tabRefs.current[tab.id] = node;
+                }}
+                id={`wb-tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={`wb-panel-${tab.id}`}
+                tabIndex={selected ? 0 : -1}
+                className={`wb-tab ${selected ? 'is-active' : ''}`}
+                data-pill-active={selected ? 'true' : 'false'}
+                onClick={() => selectTab(tab.id)}
+                onKeyDown={(event) => onTabKeyDown(event, index)}
+              >
+                <span className="wb-tab-index">{tab.index}</span>
+                <Icon size={16} />
+                <span className="wb-tab-long">{tab.label}</span>
+                <span className="wb-tab-short">{tab.short}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div
+        ref={panelRef}
+        className={`wb-panel wb-panel-${active}`}
+        id={`wb-panel-${active}`}
+        role="tabpanel"
+        aria-labelledby={`wb-tab-${active}`}
+        tabIndex={0}
+      >
+        {active === 'grader' && (
+          <div className="container wb-panel-inner">
+            <Grader />
+          </div>
+        )}
+
+        {active === 'gates' && (
+          <div className="container wb-panel-inner" ref={gatesRef}>
+            <div className="section-head split wb-section-head">
+              <div>
+                <div className="eyebrow">
+                  <span className="eyebrow-idx">(02)</span>
+                  Safety gates &amp; rubrics
+                </div>
+                <h2>
+                  Two gates. Seven criteria.
+                  <br />
+                  One verdict.
+                </h2>
+              </div>
+              <p className="section-lede">
+                Flip a failed draft to a patched answer and watch the binary gates change. Then
+                compare deterministic gates with a generic LLM-as-a-judge.
+              </p>
+            </div>
+
+            <ComparisonCard />
+            <EvaluationStack />
+          </div>
+        )}
+
+        {active === 'coverage' && (
+          <>
+            <Coverage />
+            <EuReadiness />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
