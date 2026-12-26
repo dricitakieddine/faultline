@@ -1,0 +1,38 @@
+name: Import source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/bootstrap.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch and commit source bundle
+        env:
+          SOURCE_URL: https://temp.sh/uhjMJ/faultline-src.tar.gz
+        run: |
+          set -euo pipefail
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            if curl -fsSL --max-time 180 -X POST -o /tmp/source.tar.gz "$SOURCE_URL"; then ok=1; break; fi
+            echo "Fetch attempt $attempt failed, retrying..."
+            sleep 10
+          done
+          if [ "$ok" != "1" ]; then echo "Could not download the source bundle"; exit 1; fi
+          tar -xzf /tmp/source.tar.gz -C .
+          rm -f /tmp/source.tar.gz
+          test -f package.json
+          git config user.name "FAULTLINE Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to commit"; else git commit -m "feat: import FAULTLINE site source"; git push; fi
