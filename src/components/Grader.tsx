@@ -109,13 +109,13 @@ function Report({ result }: { result: EvalResult }) {
     const fills = Array.from(element.querySelectorAll('.crit-fill'));
     const tags = Array.from(element.querySelectorAll('.report-tags'));
 
-    const timeline = createTimeline({ defaults: { ease: 'out(3)', duration: 420 } });
+    const timeline = createTimeline({ defaults: { ease: 'out(5)', duration: 460 } });
     timeline
-      .add(verdict, { opacity: [0, 1], y: [10, 0], scale: [0.985, 1], duration: 460 })
-      .add(gates, { opacity: [0, 1], x: [-12, 0], duration: 380, delay: stagger(55) }, 90)
-      .add(criteria, { opacity: [0, 1], y: [8, 0], duration: 360, delay: stagger(40) }, 150)
-      .add(fills, { scaleX: [0, 1], duration: 560, delay: stagger(45), ease: 'out(4)' }, 170)
-      .add(tags, { opacity: [0, 1], y: [6, 0], duration: 340 }, 280);
+      .add(verdict, { opacity: [0, 1], y: [28, 0], scale: [0.9, 1], duration: 640 })
+      .add(gates, { opacity: [0, 1], x: [-28, 0], duration: 480, delay: stagger(70) }, 130)
+      .add(criteria, { opacity: [0, 1], y: [20, 0], duration: 440, delay: stagger(50) }, 210)
+      .add(fills, { scaleX: [0, 1], duration: 720, delay: stagger(55), ease: 'out(5)' }, 240)
+      .add(tags, { opacity: [0, 1], y: [12, 0], duration: 380 }, 360);
 
     return () => {
       timeline.revert();

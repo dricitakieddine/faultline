@@ -105,7 +105,7 @@ const formatAmount = (value: number) => Math.round(value).toLocaleString('en-US'
 
 export function Pricing() {
   const [annual, setAnnual] = useState(false);
-  const revealRef = useScrollReveal<HTMLDivElement>({ y: 34, staggerStep: 90 });
+  const revealRef = useScrollReveal<HTMLDivElement>({ y: 56, staggerStep: 100 });
   const {
     containerRef: billingRef,
     pillRef: billingPillRef,
@@ -274,8 +274,8 @@ function FaqItem({
     const animation = animate(panel, {
       height: [fromHeight, toHeight],
       opacity: open ? [0, 1] : [1, 0],
-      duration: open ? 540 : 380,
-      ease: open ? 'out(4)' : 'inOut(2)',
+      duration: open ? 460 : 300,
+      ease: open ? 'out(5)' : 'inOut(2)',
       onComplete: () => {
         panel.style.height = open ? 'auto' : '0px';
       },
@@ -320,7 +320,7 @@ function FaqItem({
 
 export function Faq() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const revealRef = useScrollReveal<HTMLDivElement>({ y: 24, staggerStep: 70 });
+  const revealRef = useScrollReveal<HTMLDivElement>({ y: 40, staggerStep: 80 });
 
   return (
     <section id="faq" className="section faq-section">

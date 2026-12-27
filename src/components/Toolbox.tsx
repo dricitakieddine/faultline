@@ -77,11 +77,12 @@ function GateCard() {
       rows.querySelectorAll<HTMLElement>('.gate-row, .gate-verdict'),
     );
     const animation = animate(items, {
-      opacity: [0.25, 1],
-      x: [mode === 'cleared' ? -14 : 14, 0],
-      duration: 560,
-      delay: stagger(70),
-      ease: 'out(4)',
+      opacity: [0.15, 1],
+      x: [mode === 'cleared' ? -30 : 30, 0],
+      scale: [0.96, 1],
+      duration: 620,
+      delay: stagger(85),
+      ease: 'out(5)',
     });
     return () => {
       animation.revert();
