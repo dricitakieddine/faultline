@@ -60,7 +60,7 @@ const plans = [
       'EU / MENA data residency (Planned)',
       'Custom asset families + FMEA imports',
       'Evaluator calibration workshop',
-      'SSO (Planned) + audit-log exports (Planned)',
+      'SSO + audit-log exports (Planned)',
       'Custom SLA + priority support',
     ],
   },
@@ -77,7 +77,7 @@ const faqs = [
   },
   {
     q: 'Can we test our own models and prompts?',
-    a: 'Pasted-output plans are on the roadmap (Planned). Today the grader runs on precomputed sample responses; Team will add up to three models side by side and a before-and-after prompt delta on the cases that failed.',
+    a: 'Yes. Pasted JSON responses work in any plan (pasted-output plans are planned). Team adds up to three models side by side and a before-and-after prompt delta on the cases that failed.',
   },
   {
     q: 'Does the grader fix the model for us?',
@@ -85,7 +85,7 @@ const faqs = [
   },
   {
     q: 'How does data sovereignty work?',
-    a: 'Team runs as a cloud workspace or inside your private VPC. Industrial / Sovereign runs on-prem or as an air-gapped container, with EU or MENA data residency. Your data is not sent to a third-party model. The public demo on this site runs entirely in your browser.',
+    a: 'Team runs as a cloud workspace or inside your private VPC. Industrial / Sovereign (planned) runs on-prem or as an air-gapped container, with EU or MENA data residency (planned). Your data is not sent to a third-party model. The public demo on this site runs entirely in your browser.',
   },
   {
     q: 'How do you test Arabic and right-to-left output?',
@@ -93,7 +93,7 @@ const faqs = [
   },
   {
     q: 'What does an audit export contain?',
-    a: 'Every graded run records the case ID, candidate version, gate outcomes, rubric points, failure tags, JSON validity and a timestamp. Team plans export CSV and JSON. Sovereign adds audit-log retention. The sample audit report on the workbench shows the structure.',
+    a: 'Every graded run records the case ID, candidate version, gate outcomes, rubric points, failure tags, JSON validity and a timestamp. CSV and JSON exports (planned). Sovereign adds audit-log retention (planned). The sample audit report on the workbench shows the structure.',
   },
   {
     q: 'Why hybrid pricing instead of per-seat pricing?',
@@ -110,6 +110,19 @@ export function Pricing() {
     containerRef: billingRef,
     pillRef: billingPillRef,
   } = useSlidingPill<HTMLDivElement>(`billing-${annual}`);
+
+  const tiltCard = (e: { currentTarget: HTMLElement; clientX: number; clientY: number }) => {
+    const card = e.currentTarget;
+    if (prefersReducedMotion()) return;
+    const rect = card.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const py = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    card.style.transform = `perspective(800px) rotateY(${px * 6}deg) rotateX(${-py * 6}deg) scale(1.02)`;
+  };
+  const untiltCard = (e: { currentTarget: HTMLElement }) => {
+    const card = e.currentTarget;
+    card.style.transform = '';
+  };
 
   return (
     <section id="pricing" className="section pricing-section" ref={revealRef}>
@@ -169,6 +182,8 @@ export function Pricing() {
                 key={plan.name}
                 className={`price-card ${plan.featured ? 'is-featured' : ''}`}
                 data-reveal
+                onPointerMove={tiltCard}
+                onPointerLeave={untiltCard}
               >
                 <div className="price-top">
                   <span className="plan-name">{plan.name}</span>
