@@ -29,6 +29,8 @@ const ringArcs = RING_COLORS.map((color, index) => {
   };
 });
 
+const SWEEP_PATH = arcPath(-90, -18, 294);
+
 const ticks = Array.from({ length: 72 }, (_, index) => {
   const angle = index * 5;
   const major = index % 6 === 0;
@@ -81,8 +83,8 @@ function MotorDial() {
       >
         <defs>
           <radialGradient id="dialHalo" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#ee4948" stopOpacity="0.16" />
-            <stop offset="48%" stopColor="#ed9d2b" stopOpacity="0.08" />
+            <stop offset="0%" stopColor="#ee4948" stopOpacity="0.22" />
+            <stop offset="48%" stopColor="#ed9d2b" stopOpacity="0.1" />
             <stop offset="100%" stopColor="#151514" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="coreBg" cx="50%" cy="42%" r="68%">
@@ -94,6 +96,18 @@ function MotorDial() {
             <stop offset="0%" stopColor="#34312f" />
             <stop offset="100%" stopColor="#1b1a19" />
           </radialGradient>
+          <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#ee4948" stopOpacity="0.1" />
+            <stop offset="55%" stopColor="#ff5a55" />
+            <stop offset="100%" stopColor="#ffb35c" />
+          </linearGradient>
+          <filter id="dialGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
           <path
             id="dialLabelPath"
             d="M 320 320 m -206 0 a 206 206 0 1 1 412 0 a 206 206 0 1 1 -412 0"
@@ -101,16 +115,38 @@ function MotorDial() {
         </defs>
 
         <circle cx={CENTER} cy={CENTER} r="314" fill="url(#dialHalo)" />
-        <circle
-          cx={CENTER}
-          cy={CENTER}
-          r="306"
+        <g className="ring-outer">
+          <circle
+            cx={CENTER}
+            cy={CENTER}
+            r="306"
+            fill="none"
+            stroke="#f6f4f2"
+            strokeOpacity="0.38"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeDasharray="0.5 11"
+          />
+          <circle
+            cx={CENTER}
+            cy={CENTER}
+            r="312"
+            fill="none"
+            stroke="#f6f4f2"
+            strokeOpacity="0.12"
+            strokeWidth="1"
+          />
+        </g>
+
+        {/* Glowing red sweep arc, counter-rotated against the colour ring. */}
+        <path
+          className="dial-sweep"
+          d={SWEEP_PATH}
           fill="none"
-          stroke="#f6f4f2"
-          strokeOpacity="0.32"
-          strokeWidth="2.4"
+          stroke="url(#sweepGrad)"
+          strokeWidth="5"
           strokeLinecap="round"
-          strokeDasharray="0.5 11"
+          filter="url(#dialGlow)"
         />
 
         <g className="ring-ticks">
@@ -129,7 +165,7 @@ function MotorDial() {
           ))}
         </g>
 
-        <g className="ring-orbit">
+        <g className="ring-orbit" filter="url(#dialGlow)">
           {ringArcs.map((arc, index) => (
             <path
               key={index}
@@ -137,7 +173,7 @@ function MotorDial() {
               d={arc.d}
               fill="none"
               stroke={arc.color}
-              strokeWidth="17"
+              strokeWidth="20"
               strokeLinecap="round"
               pathLength={100}
               strokeDasharray="100 100"
@@ -262,10 +298,11 @@ function MotorDial() {
             strokeLinejoin="round"
           />
           <path
+            className="dial-trace"
             d={WAVE_PATH}
             fill="none"
             stroke="#ee4948"
-            strokeWidth="2.6"
+            strokeWidth="2.8"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -324,6 +361,154 @@ function MotorDial() {
           </strong>
         </span>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Full-bleed precision dot grid behind the hero. Anime.js staggers scale and opacity
+ * from the centre outward, so a ripple runs across the whole stage continuously.
+ */
+function DotField() {
+  const [grid] = useState(() => {
+    const width = typeof window !== 'undefined' ? window.innerWidth : 1440;
+    return width < 720 ? { cols: 12, rows: 14 } : { cols: 20, rows: 11 };
+  });
+  const count = grid.cols * grid.rows;
+
+  return (
+    <div
+      className="hero-dots"
+      data-cols={grid.cols}
+      data-rows={grid.rows}
+      data-scrub="drift"
+      data-scrub-amp="40"
+      aria-hidden="true"
+      style={{ gridTemplateColumns: `repeat(${grid.cols}, 1fr)` }}
+    >
+      {Array.from({ length: count }, (_, index) => (
+        <span key={index} className="hero-dot" />
+      ))}
+    </div>
+  );
+}
+
+/** Live three-phase oscilloscope drawn on a canvas: runs from first paint, never static. */
+function Oscilloscope() {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduced = prefersReducedMotion();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let width = 0;
+    let height = 0;
+    let raf = 0;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const draw = (t: number) => {
+      if (width === 0 || height === 0) return;
+      ctx.clearRect(0, 0, width, height);
+
+      // Graticule
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(246, 244, 242, 0.055)';
+      for (let x = 0; x < width; x += 34) {
+        ctx.beginPath();
+        ctx.moveTo(x + 0.5, 0);
+        ctx.lineTo(x + 0.5, height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < height; y += 16) {
+        ctx.beginPath();
+        ctx.moveTo(0, y + 0.5);
+        ctx.lineTo(width, y + 0.5);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(246, 244, 242, 0.16)';
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath();
+      ctx.moveTo(0, Math.round(height / 2) + 0.5);
+      ctx.lineTo(width, Math.round(height / 2) + 0.5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const waves = [
+        { color: '#ff5a55', amp: 0.36, k: 0.024, speed: 0.0036, phase: 0, width: 2.4 },
+        { color: '#edd22e', amp: 0.22, k: 0.037, speed: 0.0052, phase: 2.1, width: 1.4 },
+        { color: '#33b3f1', amp: 0.2, k: 0.016, speed: 0.0026, phase: 4.2, width: 1.4 },
+      ];
+
+      for (const wave of waves) {
+        ctx.beginPath();
+        for (let x = 0; x <= width + 3; x += 3) {
+          const envelope = 0.62 + 0.38 * Math.sin(x * 0.006 + t * 0.0011 + wave.phase);
+          const y =
+            height / 2 +
+            Math.sin(x * wave.k + t * wave.speed + wave.phase) * height * wave.amp * envelope +
+            Math.sin(x * 0.071 + t * 0.004 + wave.phase) * height * 0.045;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = wave.color;
+        ctx.lineWidth = wave.width;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.shadowColor = wave.color;
+        ctx.shadowBlur = wave.width > 2 ? 14 : 8;
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+    };
+
+    resize();
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            resize();
+            if (reduced) draw(0);
+          })
+        : null;
+    observer?.observe(canvas);
+
+    if (reduced) {
+      draw(0);
+      return () => observer?.disconnect();
+    }
+
+    const loop = (time: number) => {
+      draw(time);
+      raf = window.requestAnimationFrame(loop);
+    };
+    raf = window.requestAnimationFrame(loop);
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      observer?.disconnect();
+    };
+  }, []);
+
+  return (
+    <div className="osc" aria-hidden="true">
+      <canvas ref={ref} />
+      <span className="osc-hud">
+        <i className="osc-rec" />
+        LIVE TRACE
+        <em>PHASE A · B · C</em>
+        <b>50.0 Hz</b>
+      </span>
     </div>
   );
 }
@@ -393,39 +578,44 @@ export function Hero() {
     const arcs = pick('.dial-arc');
     const chips = pick('.hero-chip');
     const phaseTicks = pick('.phase-tick');
+    const dots = pick('.hero-dot');
 
-    const timeline = createTimeline({ defaults: { ease: 'out(4)', duration: 800 } });
+    const dotField = element.querySelector<HTMLElement>('.hero-dots');
+    const cols = Number(dotField?.dataset.cols ?? 20);
+    const rows = Number(dotField?.dataset.rows ?? 11);
+
+    const timeline = createTimeline({ defaults: { ease: 'out(5)', duration: 820 } });
     timeline
-      .add(badge, { opacity: [0, 1], y: [-12, 0], duration: 520 }, 40)
+      .add(badge, { opacity: [0, 1], y: [-16, 0], scale: [0.92, 1], duration: 560 }, 30)
       .add(
         headline,
         {
-          y: [34, 0],
+          y: [78, 0],
           opacity: [0, 1],
-          rotate: [2.4, 0],
-          duration: 820,
-          delay: stagger(rtl ? 90 : 26),
+          rotate: [3.2, 0],
+          scale: [0.94, 1],
+          duration: 980,
+          delay: stagger(rtl ? 110 : 46),
         },
-        120,
+        110,
       )
       .add(
         dial,
-        { opacity: [0, 1], scale: [0.86, 1], rotate: [-16, 0], duration: 1150, ease: 'out(5)' },
-        140,
+        { opacity: [0, 1], scale: [0.7, 1], rotate: [-26, 0], duration: 1300, ease: 'out(5)' },
+        120,
       )
-      .add(ringTicks, { rotate: [-40, 0], opacity: [0, 1], duration: 1200, ease: 'out(4)' }, 180)
-      .add(tickLines, { opacity: [0, 1], duration: 420, delay: stagger(7, { from: 'center' }) }, 280)
-      .add(arcs, { strokeDashoffset: [100, 0], duration: 1100, delay: stagger(55) }, 320)
-      .add(sub, { opacity: [0, 1], y: [16, 0], duration: 700 }, 460)
+      .add(ringTicks, { rotate: [-70, 0], opacity: [0, 1], duration: 1300, ease: 'out(4)' }, 160)
+      .add(tickLines, { opacity: [0, 1], duration: 420, delay: stagger(7, { from: 'center' }) }, 260)
+      .add(arcs, { strokeDashoffset: [100, 0], duration: 1200, delay: stagger(55) }, 300)
+      .add(sub, { opacity: [0, 1], y: [22, 0], duration: 720 }, 480)
       .add(
         actionButtons,
         {
           opacity: [0, 1],
-          y: [18, 0],
+          y: [26, 0],
           scale: [0.9, 1],
-          duration: 780,
-          delay: stagger(95),
-          ease: 'out(5)',
+          duration: 820,
+          delay: stagger(100),
           onComplete: () => {
             // Hand transform control back to CSS so hover lift and press spring work.
             actionButtons.forEach((node) => {
@@ -433,54 +623,81 @@ export function Hero() {
             });
           },
         },
-        560,
+        580,
       )
-      .add(stats, { opacity: [0, 1], y: [14, 0], duration: 700 }, 640)
-      .add(telemetry, { opacity: [0, 1], y: [12, 0], duration: 620 }, 700)
+      .add(stats, { opacity: [0, 1], y: [18, 0], duration: 700 }, 680)
+      .add(telemetry, { opacity: [0, 1], y: [14, 0], duration: 620 }, 740)
       .add(
         chips,
         {
           opacity: [0, 1],
-          y: [16, 0],
-          scale: [0.94, 1],
-          duration: 660,
-          delay: stagger(100),
-          ease: 'out(5)',
+          y: [20, 0],
+          scale: [0.9, 1],
+          duration: 720,
+          delay: stagger(110),
         },
         720,
       )
-      .add(foot, { opacity: [0, 1], duration: 600 }, 820);
+      .add(foot, { opacity: [0, 1], duration: 600 }, 860);
 
     const loops = [
-      animate(element.querySelectorAll('.ring-orbit'), {
+      // Ripple across the full dot field, from the centre outward.
+      animate(dots, {
+        scale: [0.32, 1.28, 0.32],
+        opacity: [0.18, 1, 0.18],
+        duration: 2800,
+        loop: true,
+        ease: 'inOut(2)',
+        delay: stagger(78, { grid: [cols, rows], from: 'center' }),
+      }),
+      animate(pick('.ring-orbit'), {
         rotate: [0, 360],
+        duration: 26000,
+        loop: true,
+        ease: 'linear',
+      }),
+      animate(pick('.ring-outer'), {
+        rotate: [0, -360],
+        duration: 42000,
+        loop: true,
+        ease: 'linear',
+      }),
+      animate(pick('.dial-sweep'), {
+        rotate: [0, -360],
+        duration: 4600,
+        loop: true,
+        ease: 'linear',
+      }),
+      animate(pick('.ring-label-orbit'), {
+        rotate: [0, -360],
         duration: 64000,
         loop: true,
         ease: 'linear',
       }),
-      animate(element.querySelectorAll('.ring-label-orbit'), {
-        rotate: [0, -360],
-        duration: 94000,
-        loop: true,
-        ease: 'linear',
-      }),
-      animate(element.querySelectorAll('.rotor-spin'), {
+      animate(pick('.rotor-spin'), {
         rotate: [0, 360],
-        duration: 12000,
+        duration: 9000,
         loop: true,
         ease: 'linear',
       }),
-      animate(element.querySelectorAll('.pulse-dot'), {
+      animate(pick('.dial-trace'), {
+        strokeDasharray: ['0 400', '400 400'],
+        strokeDashoffset: [0, -400],
+        duration: 5200,
+        loop: true,
+        ease: 'linear',
+      }),
+      animate(pick('.pulse-dot'), {
         opacity: [1, 0.3, 1],
-        scale: [1, 1.75, 1],
+        scale: [1, 1.9, 1],
         duration: 1900,
         loop: true,
         ease: 'inOut(2)',
         delay: stagger(230),
       }),
       animate(phaseTicks, {
-        scale: [1, 1.9, 1],
-        opacity: [1, 0.35, 1],
+        scale: [1, 2, 1],
+        opacity: [1, 0.3, 1],
         duration: 1700,
         loop: true,
         ease: 'inOut(2)',
@@ -488,7 +705,59 @@ export function Hero() {
       }),
     ];
 
+    // Pointer parallax: the dial tilts in 3D, the aura and colour ring drift with the cursor.
+    const dialEl = element.querySelector<HTMLElement>('.dial');
+    const auraEl = element.querySelector<HTMLElement>('.hero-aura');
+    const sweepEl = element.querySelector<HTMLElement>('.hero-sweep');
+    let frame = 0;
+    let lastEvent: PointerEvent | null = null;
+
+    const applyParallax = (px: number, py: number) => {
+      if (dialEl) {
+        animate(dialEl, {
+          rotateY: px * 11,
+          rotateX: -py * 9,
+          x: px * 12,
+          y: py * 10,
+          duration: 720,
+          ease: 'out(3)',
+        });
+      }
+      if (auraEl) {
+        animate(auraEl, { x: px * 46, y: py * 34, duration: 900, ease: 'out(3)' });
+      }
+      if (sweepEl) {
+        animate(sweepEl, { x: px * -30, y: py * -22, duration: 900, ease: 'out(3)' });
+      }
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      lastEvent = event;
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const current = lastEvent;
+        if (!current) return;
+        const rect = element.getBoundingClientRect();
+        const px = Math.max(-1, Math.min(1, (current.clientX - rect.left) / rect.width - 0.5)) * 2;
+        const py = Math.max(-1, Math.min(1, (current.clientY - rect.top) / rect.height - 0.5)) * 2;
+        applyParallax(px * 0.5, py * 0.5);
+      });
+    };
+
+    const onLeave = () => {
+      lastEvent = null;
+      applyParallax(0, 0);
+    };
+
+    element.addEventListener('pointermove', onMove);
+    element.addEventListener('pointerleave', onLeave);
+
     return () => {
+      element.removeEventListener('pointermove', onMove);
+      element.removeEventListener('pointerleave', onLeave);
+      if (frame) window.cancelAnimationFrame(frame);
       timeline.revert();
       loops.forEach((loop) => loop.revert());
       splitter?.revert();
@@ -497,7 +766,12 @@ export function Hero() {
 
   return (
     <section className="hero home-hero" ref={root} aria-labelledby="home-title">
-      <div className="hero-grid" aria-hidden="true" data-scrub="rise" data-scrub-amp="70" />
+      <div className="hero-stage" aria-hidden="true">
+        <div className="hero-aura" />
+        <div className="hero-grid" data-scrub="rise" data-scrub-amp="90" />
+        <div className="hero-sweep" />
+        <DotField />
+      </div>
       <div className="hero-bg" aria-hidden="true" />
 
       <div className="container hero-inner">
@@ -534,11 +808,11 @@ export function Hero() {
           <div className="hero-actions hero-reveal">
             <Link to="/workbench" className="btn btn-primary">
               Try Live Workbench
-              <ArrowRight size={16} />
+              <ArrowRight size={17} />
             </Link>
             <Link to="/pilot" className="btn btn-outline">
               Book a 14-Day Audit
-              <ArrowUpRight size={16} />
+              <ArrowUpRight size={17} />
             </Link>
           </div>
 
@@ -567,6 +841,10 @@ export function Hero() {
         <div className="hero-visual hero-reveal">
           <MotorDial />
         </div>
+      </div>
+
+      <div className="container hero-osc-wrap">
+        <Oscilloscope />
       </div>
 
       <div className="container hero-foot hero-reveal">
