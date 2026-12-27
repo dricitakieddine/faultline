@@ -13,7 +13,7 @@ export function FinalCta() {
             className="cta-grid-bg"
             aria-hidden="true"
             data-scrub="rise"
-            data-scrub-amp="34"
+            data-scrub-amp="64"
           />
 
           <div className="cta-copy">

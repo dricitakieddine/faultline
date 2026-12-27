@@ -50,11 +50,12 @@ export function ComparisonCard() {
 
     const cells = Array.from(card.querySelectorAll<HTMLElement>(`[data-side="${mode}"]`));
     const animation = animate(cells, {
-      y: [6, 0],
-      opacity: [0.5, 1],
-      duration: 420,
-      delay: stagger(35),
-      ease: 'out(3)',
+      y: [18, 0],
+      opacity: [0.3, 1],
+      scale: [0.98, 1],
+      duration: 540,
+      delay: stagger(45),
+      ease: 'out(5)',
     });
 
     return () => {
