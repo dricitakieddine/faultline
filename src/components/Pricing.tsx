@@ -42,7 +42,7 @@ const plans = [
       'Private suites + custom cases',
       'Failure atlas + prompt delta',
       'FR / AR authoring review',
-      'CSV + JSON audit exports',
+      'CSV + JSON audit exports (Planned)',
     ],
   },
   {
@@ -56,11 +56,11 @@ const plans = [
     to: '/pilot',
     featured: false,
     features: [
-      'Cloud SaaS, private VPC or air-gapped container',
-      'EU / MENA data residency',
+      'Cloud SaaS, private VPC or air-gapped container (Planned)',
+      'EU / MENA data residency (Planned)',
       'Custom asset families + FMEA imports',
       'Evaluator calibration workshop',
-      'SSO + audit-log exports',
+      'SSO (Planned) + audit-log exports (Planned)',
       'Custom SLA + priority support',
     ],
   },
@@ -77,7 +77,7 @@ const faqs = [
   },
   {
     q: 'Can we test our own models and prompts?',
-    a: 'Yes. Pasted JSON responses work in any plan. Team adds up to three models side by side and a before-and-after prompt delta on the cases that failed.',
+    a: 'Pasted-output plans are on the roadmap (Planned). Today the grader runs on precomputed sample responses; Team will add up to three models side by side and a before-and-after prompt delta on the cases that failed.',
   },
   {
     q: 'Does the grader fix the model for us?',
