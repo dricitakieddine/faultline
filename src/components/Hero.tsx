@@ -34,7 +34,6 @@ export function Hero() {
     const onUp = () => {
       if (!dragRef.current) return;
       dragRef.current.dragging = false;
-      // spring back
       animate(angle, 0, {
         duration: 600,
         easing: 'spring(1, 80, 10, 0)',
