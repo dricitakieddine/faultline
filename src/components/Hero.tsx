@@ -108,7 +108,7 @@ function MotorDial() {
       if (delta < -180) delta += 360;
       rotationRef.current += delta;
       const dt = Math.max(1, now - lastTimeRef.current);
-      velocityRef.current = delta / dt * 16;
+      velocityRef.current = delta / dt * 16; // deg per frame-ish
       lastAngleRef.current = angle;
       lastTimeRef.current = now;
       dial.style.transform = `rotate(${rotationRef.current}deg)`;
@@ -117,12 +117,14 @@ function MotorDial() {
     const onUp = () => {
       if (!draggingRef.current) return;
       draggingRef.current = false;
+      // Spring back with inertia: animate rotation to 0 with spring ease.
       const startRot = rotationRef.current;
       const v = velocityRef.current;
       const duration = 900;
       const startTime = performance.now();
       const animate = (now: number) => {
         const t = Math.min(1, (now - startTime) / duration);
+        // Spring-like decay: overshoot then settle
         const ease = 1 - Math.pow(1 - t, 3) * Math.cos(t * Math.PI * 1.5);
         const rot = startRot * (1 - ease) + v * (1 - t) * 3;
         rotationRef.current = rot;
@@ -213,6 +215,7 @@ function MotorDial() {
           />
         </g>
 
+        {/* Glowing red sweep arc, counter-rotated against the colour ring. */}
         <path
           className="dial-sweep"
           d={SWEEP_PATH}
@@ -273,6 +276,7 @@ function MotorDial() {
           </text>
         </g>
 
+        {/* Motor end view */}
         <g className="motor-core">
           <circle
             cx={CENTER}
@@ -359,6 +363,7 @@ function MotorDial() {
           </g>
         </g>
 
+        {/* Vibration trace */}
         <g>
           <path
             d={WAVE_PATH}
@@ -392,6 +397,7 @@ function MotorDial() {
           ))}
         </g>
 
+        {/* Registration marks */}
         <g stroke="#f6f4f2" strokeOpacity="0.38" strokeWidth="1.2">
           <path d="M320 16v12M314 22h12" />
           <path d="M320 612v12M314 618h12" />
@@ -436,6 +442,10 @@ function MotorDial() {
   );
 }
 
+/**
+ * Full-bleed precision dot grid behind the hero. Anime.js staggers scale and opacity
+ * from the centre outward, so a ripple runs across the whole stage continuously.
+ */
 function DotField() {
   const [grid] = useState(() => {
     const width = typeof window !== 'undefined' ? window.innerWidth : 1440;
@@ -491,6 +501,7 @@ function DotField() {
   );
 }
 
+/** Live three-phase oscilloscope drawn on a canvas: runs from first paint, never static. */
 function Oscilloscope() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -518,8 +529,6 @@ function Oscilloscope() {
     const draw = (t: number) => {
       if (width === 0 || height === 0) return;
       ctx.clearRect(0, 0, width, height);
-
-      const graticule = null;
 
       // Graticule
       ctx.lineWidth = 1;
@@ -593,11 +602,10 @@ function Oscilloscope() {
     };
     raf = window.requestAnimationFrame(loop);
 
-    const cleanup = () => {
+    return () => {
       window.cancelAnimationFrame(raf);
       observer?.disconnect();
     };
-    return cleanup;
   }, []);
 
   return (
@@ -613,6 +621,7 @@ function Oscilloscope() {
   );
 }
 
+/** Live ticking readouts under the hero stats. Values drift like a running phase monitor. */
 function LiveReadouts() {
   const [values, setValues] = useState({ hz: 50.0, temp: 41.2, vib: 2.8 });
 
@@ -627,7 +636,28 @@ function LiveReadouts() {
     return () => window.clearInterval(id);
   }, []);
 
-  export function Hero() {
+  return (
+    <div className="hero-telemetry" dir="ltr" aria-hidden="true">
+      <span className="tele-item">
+        <i className="tele-dot" />
+        <em>Supply</em>
+        <b>{values.hz.toFixed(1)} Hz</b>
+      </span>
+      <span className="tele-item">
+        <i className="tele-dot" />
+        <em>Winding</em>
+        <b>{values.temp.toFixed(1)} °C</b>
+      </span>
+      <span className="tele-item">
+        <i className="tele-dot" />
+        <em>Vibration</em>
+        <b>{values.vib.toFixed(1)} mm/s</b>
+      </span>
+    </div>
+  );
+}
+
+export function Hero() {
   const root = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -636,6 +666,8 @@ function LiveReadouts() {
 
     const title = element.querySelector<HTMLElement>('.hero-title');
     const rtl = document.documentElement.dir === 'rtl';
+    // English headline splits into words. In RTL the lines animate whole, so no
+    // individual Arabic or mirrored glyphs are ever split or reordered.
     const splitter = title && !rtl ? splitText(title, { words: true, accessible: true }) : null;
     const words = splitter ? splitter.words : [];
     const lines = Array.from(element.querySelectorAll<HTMLElement>('.hero-line'));
@@ -693,6 +725,7 @@ function LiveReadouts() {
           duration: 820,
           delay: stagger(100),
           onComplete: () => {
+            // Hand transform control back to CSS so hover lift and press spring work.
             actionButtons.forEach((node) => {
               (node as HTMLElement).style.transform = '';
             });
@@ -716,6 +749,7 @@ function LiveReadouts() {
       .add(foot, { opacity: [0, 1], duration: 600 }, 860);
 
     const loops = [
+      // Ripple across the full dot field, from the centre outward.
       animate(dots, {
         scale: [0.32, 1.28, 0.32],
         opacity: [0.18, 1, 0.18],
@@ -779,6 +813,7 @@ function LiveReadouts() {
       }),
     ];
 
+    // Pointer parallax: the dial tilts in 3D, the aura and colour ring drift with the cursor.
     const dialEl = element.querySelector<HTMLElement>('.dial');
     const auraEl = element.querySelector<HTMLElement>('.hero-aura');
     const sweepEl = element.querySelector<HTMLElement>('.hero-sweep');
