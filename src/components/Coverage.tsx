@@ -299,7 +299,7 @@ export function Coverage() {
         target: panel,
         enter: 'bottom-=40 top',
         leave: 'center top',
-        sync: 0.35,
+        sync: 0.55,
       }),
     });
     timeline
@@ -308,9 +308,9 @@ export function Coverage() {
       .add(dots, { opacity: [0, 1], scale: [0.3, 1], duration: 200, delay: stagger(35) }, 580);
 
     const haloLoop = animate(halos, {
-      scale: [0.7, 2.6],
-      opacity: [0.85, 0],
-      duration: 2600,
+      scale: [0.6, 3.6],
+      opacity: [0.95, 0],
+      duration: 2400,
       loop: true,
       ease: 'out(2)',
       delay: stagger(420),
@@ -359,7 +359,7 @@ export function Coverage() {
           </div>
 
           <div className="drawing-panel">
-            <div className="dwg-inner" data-scrub="rise" data-scrub-amp="22">
+            <div className="dwg-inner" data-scrub="rise" data-scrub-amp="44">
               <MotorSchematic />
               <ul className="dwg-chips" aria-label="Fault call-outs">
                 {callouts.map((item) => (
