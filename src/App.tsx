@@ -7,6 +7,8 @@ import { Home } from './pages/Home';
 import { Workbench } from './pages/Workbench';
 import { PricingPage } from './pages/PricingPage';
 import { Pilot } from './pages/Pilot';
+import { Docs } from './pages/Docs';
+import { Privacy } from './pages/Privacy';
 import { NotFound } from './pages/NotFound';
 import { prefersReducedMotion } from './lib/motion';
 import { useGlobalMotion } from './hooks/useGlobalMotion';
@@ -16,6 +18,8 @@ const pageTitles: Record<string, string> = {
   '/workbench': 'Interactive Workbench — FAULTLINE',
   '/pricing': 'Pricing & deployment — FAULTLINE',
   '/pilot': 'Book a 14-day safety audit — FAULTLINE',
+  '/docs': 'Documentation — FAULTLINE',
+  '/privacy': 'Privacy — FAULTLINE',
 };
 
 type Dir = 'ltr' | 'rtl';
@@ -83,6 +87,8 @@ function Shell() {
   else if (pathname === '/workbench') page = <Workbench />;
   else if (pathname === '/pricing') page = <PricingPage />;
   else if (pathname === '/pilot') page = <Pilot />;
+  else if (pathname === '/docs') page = <Docs />;
+  else if (pathname === '/privacy') page = <Privacy />;
   else page = <NotFound />;
 
   return (
