@@ -1,6 +1,11 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { animate } from 'animejs';
 import { Link } from '../router';
 import { ArrowUpRight, Check } from './Icons';
+import { AnimatedNumber } from './AnimatedNumber';
+import { useScrollReveal } from '../hooks/useScrollReveal';
+import { useSlidingPill } from '../hooks/useSlidingPill';
+import { prefersReducedMotion } from '../lib/motion';
 
 const plans = [
   {
@@ -96,11 +101,18 @@ const faqs = [
   },
 ];
 
+const formatAmount = (value: number) => Math.round(value).toLocaleString('en-US');
+
 export function Pricing() {
   const [annual, setAnnual] = useState(false);
+  const revealRef = useScrollReveal<HTMLDivElement>({ y: 34, staggerStep: 90 });
+  const {
+    containerRef: billingRef,
+    pillRef: billingPillRef,
+  } = useSlidingPill<HTMLDivElement>(`billing-${annual}`);
 
   return (
-    <section id="pricing" className="section pricing-section">
+    <section id="pricing" className="section pricing-section" ref={revealRef}>
       <div className="container">
         <div className="section-head split pricing-head">
           <div>
@@ -119,11 +131,18 @@ export function Pricing() {
               Pay for the platform and the evaluations you run, not for every engineer who opens
               the report. Every plan starts with the frozen 50-case suite.
             </p>
-            <div className="billing-toggle" role="group" aria-label="Billing period">
+            <div
+              className="billing-toggle pill-track"
+              role="group"
+              aria-label="Billing period"
+              ref={billingRef}
+            >
+              <span className="toggle-pill" ref={billingPillRef} aria-hidden="true" />
               <button
                 type="button"
                 className={!annual ? 'is-active' : ''}
                 aria-pressed={!annual}
+                data-pill-active={!annual ? 'true' : 'false'}
                 onClick={() => setAnnual(false)}
               >
                 Monthly
@@ -132,6 +151,7 @@ export function Pricing() {
                 type="button"
                 className={annual ? 'is-active' : ''}
                 aria-pressed={annual}
+                data-pill-active={annual ? 'true' : 'false'}
                 onClick={() => setAnnual(true)}
               >
                 Annual
@@ -145,7 +165,11 @@ export function Pricing() {
           {plans.map((plan) => {
             const amount = annual ? plan.annual : plan.monthly;
             return (
-              <article key={plan.name} className={`price-card ${plan.featured ? 'is-featured' : ''}`}>
+              <article
+                key={plan.name}
+                className={`price-card ${plan.featured ? 'is-featured' : ''}`}
+                data-reveal
+              >
                 <div className="price-top">
                   <span className="plan-name">{plan.name}</span>
                   {plan.featured && <span className="plan-badge">Most popular</span>}
@@ -155,7 +179,14 @@ export function Pricing() {
                 <div className="price-line">
                   {plan.monthly > 0 && <span className="price-from">from</span>}
                   <span className="price-currency">$</span>
-                  <span className="price-amount">{amount.toLocaleString('en-US')}</span>
+                  <span className="price-amount">
+                    <AnimatedNumber
+                      value={amount}
+                      format={formatAmount}
+                      duration={720}
+                      ease="out(5)"
+                    />
+                  </span>
                   <span className="price-per">/mo</span>
                 </div>
                 <p className="price-note">
@@ -204,10 +235,96 @@ export function Pricing() {
   );
 }
 
+function FaqItem({
+  item,
+  index,
+  open,
+  onToggle,
+}: {
+  item: { q: string; a: string };
+  index: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+
+    if (first.current) {
+      first.current = false;
+      panel.style.height = open ? 'auto' : '0px';
+      panel.style.opacity = open ? '1' : '0';
+      return;
+    }
+
+    if (prefersReducedMotion()) {
+      panel.style.height = open ? 'auto' : '0px';
+      panel.style.opacity = open ? '1' : '0';
+      return;
+    }
+
+    const fromHeight = panel.getBoundingClientRect().height;
+    panel.style.height = 'auto';
+    const toHeight = open ? panel.scrollHeight : 0;
+    if (!open) panel.style.height = `${fromHeight}px`;
+
+    const animation = animate(panel, {
+      height: [fromHeight, toHeight],
+      opacity: open ? [0, 1] : [1, 0],
+      duration: open ? 540 : 380,
+      ease: open ? 'out(4)' : 'inOut(2)',
+      onComplete: () => {
+        panel.style.height = open ? 'auto' : '0px';
+      },
+    });
+
+    return () => {
+      animation.revert();
+    };
+  }, [open]);
+
+  const panelId = `faq-panel-${index}`;
+  const triggerId = `faq-trigger-${index}`;
+
+  return (
+    <div className={`faq-item ${open ? 'is-open' : ''}`} data-reveal>
+      <h3 className="faq-h">
+        <button
+          type="button"
+          className="faq-trigger"
+          id={triggerId}
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={onToggle}
+        >
+          <span className="faq-num">0{index + 1}</span>
+          <span className="faq-q">{item.q}</span>
+          <span className="faq-plus" aria-hidden="true" />
+        </button>
+      </h3>
+      <div
+        className="faq-panel"
+        id={panelId}
+        role="region"
+        aria-labelledby={triggerId}
+        ref={panelRef}
+      >
+        <p>{item.a}</p>
+      </div>
+    </div>
+  );
+}
+
 export function Faq() {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const revealRef = useScrollReveal<HTMLDivElement>({ y: 24, staggerStep: 70 });
+
   return (
     <section id="faq" className="section faq-section">
-      <div className="container faq-grid">
+      <div className="container faq-grid" ref={revealRef}>
         <div className="faq-intro">
           <div className="eyebrow">
             <span className="eyebrow-idx">(03)</span>
@@ -226,14 +343,13 @@ export function Faq() {
 
         <div className="faq-list">
           {faqs.map((item, index) => (
-            <details key={item.q} className="faq-item">
-              <summary>
-                <span className="faq-num">0{index + 1}</span>
-                <span className="faq-q">{item.q}</span>
-                <span className="faq-plus" aria-hidden="true" />
-              </summary>
-              <p>{item.a}</p>
-            </details>
+            <FaqItem
+              key={item.q}
+              item={item}
+              index={index}
+              open={openIndex === index}
+              onToggle={() => setOpenIndex(openIndex === index ? null : index)}
+            />
           ))}
         </div>
       </div>

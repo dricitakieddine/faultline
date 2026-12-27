@@ -1,5 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { createTimeline, stagger } from 'animejs';
 import { Link } from '../router';
+import { AnimatedNumber } from '../components/AnimatedNumber';
+import { useScrollReveal } from '../hooks/useScrollReveal';
+import { prefersReducedMotion } from '../lib/motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -146,11 +150,29 @@ function formatUsd(value: number) {
   }).format(value);
 }
 
+/** Adds a timeline step only when the target exists, so optional nodes never break the timeline. */
+function step(
+  timeline: ReturnType<typeof createTimeline>,
+  targets: Element | Element[] | null | undefined,
+  params: object,
+  position: number,
+) {
+  const list = (Array.isArray(targets) ? targets : [targets]).filter((el): el is Element =>
+    Boolean(el),
+  );
+  if (list.length === 0) return;
+  timeline.add(list, params as never, position);
+}
+
+const formatInt = (value: number) => String(Math.round(value));
+
 function CostEstimator() {
   const [tickets, setTickets] = useState(40);
   const [hourly, setHourly] = useState(450);
   const monthly = tickets * hourly;
   const annual = monthly * 12;
+  const ticketsFill = ((tickets - 5) / (500 - 5)) * 100;
+  const hourlyFill = ((hourly - 50) / (5000 - 50)) * 100;
 
   return (
     <section className="section estimator-section" aria-labelledby="estimator-title">
@@ -182,7 +204,15 @@ function CostEstimator() {
           <div className="estimator-field">
             <label htmlFor="pilot-tickets">
               <span>Monthly LLM tickets or answers reviewed</span>
-              <strong>{tickets}</strong>
+              <strong>
+                <AnimatedNumber
+                  value={tickets}
+                  from={40}
+                  format={formatInt}
+                  duration={260}
+                  ease="out(5)"
+                />
+              </strong>
             </label>
             <input
               id="pilot-tickets"
@@ -191,6 +221,7 @@ function CostEstimator() {
               max={500}
               step={5}
               value={tickets}
+              style={{ '--fill': `${ticketsFill}%` } as CSSProperties}
               onChange={(event) => setTickets(Number(event.target.value))}
               aria-valuetext={`${tickets} tickets per month`}
             />
@@ -204,7 +235,15 @@ function CostEstimator() {
           <div className="estimator-field">
             <label htmlFor="pilot-hourly">
               <span>Average downtime cost per hour</span>
-              <strong>{formatUsd(hourly)}</strong>
+              <strong>
+                <AnimatedNumber
+                  value={hourly}
+                  from={450}
+                  format={formatUsd}
+                  duration={300}
+                  ease="out(5)"
+                />
+              </strong>
             </label>
             <input
               id="pilot-hourly"
@@ -213,6 +252,7 @@ function CostEstimator() {
               max={5000}
               step={50}
               value={hourly}
+              style={{ '--fill': `${hourlyFill}%` } as CSSProperties}
               onChange={(event) => setHourly(Number(event.target.value))}
               aria-valuetext={`${formatUsd(hourly)} per hour`}
             />
@@ -226,10 +266,25 @@ function CostEstimator() {
           <div className="estimator-out" aria-live="polite">
             <span className="mono-label">Estimated downtime exposure</span>
             <strong>
-              {formatUsd(monthly)}
+              <AnimatedNumber
+                value={monthly}
+                from={monthly}
+                format={formatUsd}
+                duration={420}
+                ease="out(5)"
+              />
               <span>/ month</span>
             </strong>
-            <p>{formatUsd(annual)} per year at your inputs.</p>
+            <p>
+              <AnimatedNumber
+                value={annual}
+                from={annual}
+                format={formatUsd}
+                duration={460}
+                ease="out(5)"
+              />{' '}
+              per year at your inputs.
+            </p>
           </div>
         </div>
       </div>
@@ -243,6 +298,70 @@ export function Pilot() {
   const [submitted, setSubmitted] = useState<SubmittedRequest | null>(null);
   const [sending, setSending] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const gridRef = useScrollReveal<HTMLDivElement>({ y: 30, staggerStep: 80 });
+  const formRef = useRef<HTMLFormElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+
+  // Intake form steps in whenever it is shown (first load and after "Edit request").
+  useLayoutEffect(() => {
+    if (submitted) return;
+    const form = formRef.current;
+    if (!form || prefersReducedMotion()) return;
+    const timeline = createTimeline({ defaults: { ease: 'out(4)', duration: 520 } });
+    step(timeline, form.querySelector('.pilot-form-head'), { opacity: [0, 1], y: [14, 0] }, 0);
+    step(timeline, form.querySelector('.field-row'), { opacity: [0, 1], y: [14, 0] }, 80);
+    step(
+      timeline,
+      Array.from(form.querySelectorAll(':scope > .field')),
+      { opacity: [0, 1], y: [14, 0], delay: stagger(70) },
+      150,
+    );
+    step(
+      timeline,
+      form.querySelector('.pilot-submit'),
+      {
+        opacity: [0, 1],
+        y: [12, 0],
+        scale: [0.97, 1],
+        duration: 560,
+        onComplete: () => {
+          const submit = form.querySelector<HTMLElement>('.pilot-submit');
+          if (submit) submit.style.transform = '';
+        },
+      },
+      300,
+    );
+    step(timeline, form.querySelector('.pilot-form-foot'), { opacity: [0, 1], duration: 420 }, 360);
+    return () => {
+      timeline.revert();
+    };
+  }, [submitted]);
+
+  // Confirmation state: icon pops, copy slides, summary rows cascade.
+  useLayoutEffect(() => {
+    if (!submitted) return;
+    const root = successRef.current;
+    if (!root || prefersReducedMotion()) return;
+    const timeline = createTimeline({ defaults: { ease: 'out(4)', duration: 540 } });
+    step(
+      timeline,
+      root.querySelector('.pilot-success-icon'),
+      { opacity: [0, 1], scale: [0.2, 1], rotate: [-40, 0], duration: 720, ease: 'out(5)' },
+      0,
+    );
+    step(timeline, root.querySelector('h3'), { opacity: [0, 1], y: [14, 0] }, 120);
+    step(timeline, root.querySelector('.pilot-success > p'), { opacity: [0, 1], y: [12, 0] }, 200);
+    step(
+      timeline,
+      Array.from(root.querySelectorAll('.pilot-summary > div')),
+      { opacity: [0, 1], y: [10, 0], delay: stagger(60) },
+      280,
+    );
+    step(timeline, root.querySelector('.pilot-success-actions'), { opacity: [0, 1], y: [12, 0] }, 470);
+    return () => {
+      timeline.revert();
+    };
+  }, [submitted]);
 
   const clearError = (key: ErrorKey) => {
     setErrors((previous) => {
@@ -337,6 +456,7 @@ export function Pilot() {
   return (
     <>
       <header className="page-head pilot-head">
+        <div className="page-grid" aria-hidden="true" data-scrub="drift" data-scrub-amp="26" />
         <div className="container">
           <div className="eyebrow">
             <span className="eyebrow-idx">14-Day Audit</span>
@@ -370,7 +490,7 @@ export function Pilot() {
       </header>
 
       <section className="section pilot-section" aria-labelledby="pilot-deliverables-title">
-        <div className="container pilot-grid">
+        <div className="container pilot-grid" ref={gridRef}>
           <div className="pilot-left">
             <div className="eyebrow">
               <span className="eyebrow-idx">(01)</span>
@@ -386,7 +506,7 @@ export function Pilot() {
               compliance teams can use.
             </p>
 
-            <ul className="pilot-deliverable-list">
+            <ul className="pilot-deliverable-list" data-reveal>
               <li>
                 <Check size={13} /> Custom failure dataset from your assets
               </li>
@@ -405,7 +525,7 @@ export function Pilot() {
               {deliverables.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <li className="pilot-step" key={item.index}>
+                  <li className="pilot-step" key={item.index} data-reveal>
                     <div className="pilot-step-top">
                       <span className="pilot-step-index">{item.index}</span>
                       <span className="pilot-step-days">{item.days}</span>
@@ -431,7 +551,7 @@ export function Pilot() {
               </div>
 
               {submitted ? (
-                <div className="pilot-success" role="status" aria-live="polite">
+                <div className="pilot-success" role="status" aria-live="polite" ref={successRef}>
                   <span className="pilot-success-icon">
                     <Check size={22} />
                   </span>
@@ -482,7 +602,7 @@ export function Pilot() {
                   </div>
                 </div>
               ) : (
-                <form className="pilot-form" onSubmit={handleSubmit} noValidate>
+                <form className="pilot-form" onSubmit={handleSubmit} noValidate ref={formRef}>
                   <div className="pilot-form-head">
                     <span className="mono-label">Audit intake</span>
                     <h3>Tell us what to test.</h3>

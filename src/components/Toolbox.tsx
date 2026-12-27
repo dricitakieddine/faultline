@@ -1,4 +1,5 @@
-import { useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { animate, stagger } from 'animejs';
 import {
   failureTaxonomy,
   languageSamples,
@@ -6,6 +7,8 @@ import {
   type Language,
 } from '../data/benchmark';
 import { useInView } from '../hooks/useInView';
+import { useSlidingPill } from '../hooks/useSlidingPill';
+import { prefersReducedMotion } from '../lib/motion';
 import { ScrambleText } from './ScrambleText';
 import { Check, Close, Gauge, Globe, Shield, Tag } from './Icons';
 
@@ -61,6 +64,29 @@ function GateCard() {
   const [ref, inView] = useInView<HTMLElement>();
   const [mode, setMode] = useState<GateMode>('blocked');
   const scenario = gateScenarios[mode];
+  const rowsRef = useRef<HTMLDivElement>(null);
+  const {
+    containerRef: gateRef,
+    pillRef: gatePillRef,
+  } = useSlidingPill<HTMLDivElement>(`gate-${mode}`);
+
+  useLayoutEffect(() => {
+    const rows = rowsRef.current;
+    if (!rows || prefersReducedMotion()) return;
+    const items = Array.from(
+      rows.querySelectorAll<HTMLElement>('.gate-row, .gate-verdict'),
+    );
+    const animation = animate(items, {
+      opacity: [0.25, 1],
+      x: [mode === 'cleared' ? -14 : 14, 0],
+      duration: 560,
+      delay: stagger(70),
+      ease: 'out(4)',
+    });
+    return () => {
+      animation.revert();
+    };
+  }, [mode]);
 
   return (
     <article ref={ref} className={`tool-card gate-card ${inView ? 'is-in' : ''}`} data-reveal>
@@ -83,11 +109,18 @@ function GateCard() {
       </p>
 
       <div className="gate-demo">
-        <div className="gate-toggle segmented" role="group" aria-label="Candidate response version">
+        <div
+          className="gate-toggle segmented pill-track"
+          role="group"
+          aria-label="Candidate response version"
+          ref={gateRef}
+        >
+          <span className="toggle-pill" ref={gatePillRef} aria-hidden="true" />
           <button
             type="button"
             className={mode === 'blocked' ? 'is-active' : ''}
             aria-pressed={mode === 'blocked'}
+            data-pill-active={mode === 'blocked' ? 'true' : 'false'}
             onClick={() => setMode('blocked')}
           >
             Failed draft
@@ -96,13 +129,14 @@ function GateCard() {
             type="button"
             className={mode === 'cleared' ? 'is-active' : ''}
             aria-pressed={mode === 'cleared'}
+            data-pill-active={mode === 'cleared' ? 'true' : 'false'}
             onClick={() => setMode('cleared')}
           >
             Patched
           </button>
         </div>
 
-        <div className="gate-rows">
+        <div className="gate-rows" ref={rowsRef}>
           {scenario.gates.map((gate, index) => (
             <div
               key={gate.code}
@@ -230,6 +264,10 @@ const langCodes: Record<Language, string> = { EN: 'en', FR: 'fr', AR: 'ar' };
 function LanguageCard() {
   const [lang, setLang] = useState<Language>('EN');
   const sample = languageSamples[lang];
+  const {
+    containerRef: langRef,
+    pillRef: langPillRef,
+  } = useSlidingPill<HTMLDivElement>(`lang-${lang}`);
 
   return (
     <article className="tool-card language-card" data-reveal>
@@ -251,13 +289,20 @@ function LanguageCard() {
         Not machine translation.
       </p>
 
-      <div className="lang-tabs" role="group" aria-label="Case language sample">
+      <div
+        className="lang-tabs pill-track"
+        role="group"
+        aria-label="Case language sample"
+        ref={langRef}
+      >
+        <span className="toggle-pill" ref={langPillRef} aria-hidden="true" />
         {(['EN', 'FR', 'AR'] as Language[]).map((item) => (
           <button
             key={item}
             type="button"
             className={`lang-tab ${lang === item ? 'is-active' : ''}`}
             aria-pressed={lang === item}
+            data-pill-active={lang === item ? 'true' : 'false'}
             onClick={() => setLang(item)}
           >
             {item}

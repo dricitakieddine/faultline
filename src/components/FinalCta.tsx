@@ -1,24 +1,32 @@
 import { Link } from '../router';
 import { ArrowUpRight } from './Icons';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 
 export function FinalCta() {
+  const revealRef = useScrollReveal<HTMLDivElement>();
+
   return (
     <section className="final-wrap">
-      <div className="container">
+      <div className="container" ref={revealRef}>
         <div className="cta-panel">
-          <div className="cta-grid-bg" aria-hidden="true" />
+          <div
+            className="cta-grid-bg"
+            aria-hidden="true"
+            data-scrub="rise"
+            data-scrub-amp="34"
+          />
 
           <div className="cta-copy">
             <div className="eyebrow ink">
               <span className="eyebrow-idx">(04)</span>
               Start here
             </div>
-            <h2>Ship AI that knows when to stop.</h2>
-            <p>
+            <h2 data-reveal>Ship AI that knows when to stop.</h2>
+            <p data-reveal>
               Score your copilot on the 50-case benchmark, or book a 14-day safety audit and get a
               custom failure dataset built from your own assets.
             </p>
-            <div className="cta-actions">
+            <div className="cta-actions" data-reveal>
               <Link to="/pilot" className="btn btn-dark">
                 Book a 14-day audit
                 <ArrowUpRight size={16} />
@@ -27,12 +35,12 @@ export function FinalCta() {
                 Open the workbench
               </Link>
             </div>
-            <div className="cta-meta">
+            <div className="cta-meta" data-reveal>
               50 CASES · 7 CRITERIA · EN / FR / AR · ZERO INVENTED SPECS
             </div>
           </div>
 
-          <div className="cta-dial" aria-hidden="true">
+          <div className="cta-dial" aria-hidden="true" data-reveal>
             <svg viewBox="0 0 380 380">
               <defs>
                 <path

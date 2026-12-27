@@ -83,7 +83,7 @@ export function EuReadiness() {
           })}
         </div>
 
-        <p className="eu-note">
+        <p className="eu-note" data-reveal>
           High-risk obligations under the EU AI Act apply from 2 December 2027. Confirm your scope
           and evidence with your legal team. This checklist maps the FAULTLINE workflow to Articles
           11, 12, 14 and 15.

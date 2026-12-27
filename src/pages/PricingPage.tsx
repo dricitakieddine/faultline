@@ -2,6 +2,7 @@ import { Link } from '../router';
 import { Pricing, Faq } from '../components/Pricing';
 import { FinalCta } from '../components/FinalCta';
 import { Check, Cloud, Lock, Server } from '../components/Icons';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 
 const steps = [
   {
@@ -28,9 +29,12 @@ const steps = [
 ];
 
 export function PricingPage() {
+  const revealRef = useScrollReveal<HTMLDivElement>({ y: 32, staggerStep: 90 });
+
   return (
     <>
       <header className="page-head pricing-hero">
+        <div className="page-grid" aria-hidden="true" data-scrub="drift" data-scrub-amp="26" />
         <div className="container">
           <div className="eyebrow">
             <span className="eyebrow-idx">Pricing</span>
@@ -63,7 +67,7 @@ export function PricingPage() {
       </header>
 
       <section className="section deploy-section" aria-labelledby="deploy-title">
-        <div className="container">
+        <div className="container" ref={revealRef}>
           <div className="section-head split">
             <div>
               <div className="eyebrow">
@@ -86,7 +90,7 @@ export function PricingPage() {
             {steps.map((step) => {
               const Icon = step.icon;
               return (
-                <article className="deploy-step" key={step.title}>
+                <article className="deploy-step" key={step.title} data-reveal>
                   <div className="deploy-top">
                     <span className="deploy-index">{step.index}</span>
                     <span className="deploy-icon">

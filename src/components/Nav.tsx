@@ -38,6 +38,10 @@ export function Nav({
 
   const activeTo = links.find((link) => isActive(link.to))?.to ?? 'none';
   const { containerRef, pillRef } = useSlidingPill<HTMLDivElement>(activeTo);
+  const {
+    containerRef: dirRef,
+    pillRef: dirPillRef,
+  } = useSlidingPill<HTMLDivElement>(`dir-${dir}`);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -90,11 +94,18 @@ export function Nav({
         </nav>
 
         <div className="nav-actions">
-          <div className="dir-toggle" role="group" aria-label="Layout direction">
+          <div
+            className="dir-toggle pill-track"
+            role="group"
+            aria-label="Layout direction"
+            ref={dirRef}
+          >
+            <span className="toggle-pill" ref={dirPillRef} aria-hidden="true" />
             <button
               type="button"
               className={dir === 'ltr' ? 'is-active' : ''}
               aria-pressed={dir === 'ltr'}
+              data-pill-active={dir === 'ltr' ? 'true' : 'false'}
               title="Left-to-right layout"
               onClick={() => onDirChange('ltr')}
             >
@@ -104,6 +115,7 @@ export function Nav({
               type="button"
               className={dir === 'rtl' ? 'is-active' : ''}
               aria-pressed={dir === 'rtl'}
+              data-pill-active={dir === 'rtl' ? 'true' : 'false'}
               title="Right-to-left (Arabic) layout"
               onClick={() => onDirChange('rtl')}
             >

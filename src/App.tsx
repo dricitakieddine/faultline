@@ -9,6 +9,7 @@ import { PricingPage } from './pages/PricingPage';
 import { Pilot } from './pages/Pilot';
 import { NotFound } from './pages/NotFound';
 import { prefersReducedMotion } from './lib/motion';
+import { useGlobalMotion } from './hooks/useGlobalMotion';
 
 const pageTitles: Record<string, string> = {
   '/': 'FAULTLINE — Deterministic safety evals for industrial AI',
@@ -31,6 +32,7 @@ function Shell() {
   const { pathname, search, hash } = useRouter();
   const [dir, setDir] = useState<Dir>(readDir);
   const mainRef = useRef<HTMLElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     document.documentElement.dir = dir;
@@ -59,13 +61,16 @@ function Shell() {
     window.scrollTo(0, 0);
   }, [pathname, search, hash]);
 
+  // Scroll-linked choreography, scrub layers and inner-page entrance timelines.
+  useGlobalMotion({ mainRef, progressRef }, `${pathname}${search}${hash}`);
+
   useLayoutEffect(() => {
     const element = mainRef.current;
     if (!element || prefersReducedMotion()) return;
     const animation = animate(element, {
       opacity: [0, 1],
-      y: [14, 0],
-      duration: 480,
+      y: [12, 0],
+      duration: 420,
       ease: 'out(3)',
     });
     return () => {
@@ -82,6 +87,9 @@ function Shell() {
 
   return (
     <>
+      <div className="scroll-progress" aria-hidden="true">
+        <span ref={progressRef} />
+      </div>
       <Nav dir={dir} onDirChange={setDir} />
       <main id="main" ref={mainRef} key={pathname}>
         {page}

@@ -3,6 +3,7 @@ import { animate, createTimeline, onScroll, stagger, svg } from 'animejs';
 import { coverage } from '../data/benchmark';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { prefersReducedMotion } from '../lib/motion';
+import { AnimatedNumber } from './AnimatedNumber';
 
 const languageMix = [
   { code: 'EN', label: 'English', count: 24, pct: 100, color: '#f6f4f2' },
@@ -358,7 +359,7 @@ export function Coverage() {
           </div>
 
           <div className="drawing-panel">
-            <div className="dwg-inner">
+            <div className="dwg-inner" data-scrub="rise" data-scrub-amp="22">
               <MotorSchematic />
               <ul className="dwg-chips" aria-label="Fault call-outs">
                 {callouts.map((item) => (
@@ -431,7 +432,14 @@ export function Coverage() {
                   <div className="lang-bar-track">
                     <span className="lang-bar-fill" />
                   </div>
-                  <strong>{item.count}</strong>
+                  <strong>
+                    <AnimatedNumber
+                      value={item.count}
+                      from={0}
+                      duration={900}
+                      delay={index * 90}
+                    />
+                  </strong>
                 </div>
               ))}
             </div>

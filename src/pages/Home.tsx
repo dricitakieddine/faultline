@@ -1,7 +1,10 @@
+import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { animate } from 'animejs';
 import { Link } from '../router';
 import { Hero } from '../components/Hero';
 import { FinalCta } from '../components/FinalCta';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import { prefersReducedMotion } from '../lib/motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -129,6 +132,81 @@ const previews = [
   },
 ];
 
+function ProofItem({ item }: { item: (typeof proofItems)[number] }) {
+  const Icon = item.icon;
+  return (
+    <div className="trust-item">
+      <span className="trust-icon">
+        <Icon size={17} />
+      </span>
+      <div>
+        <strong>{item.label}</strong>
+        <span>{item.text}</span>
+      </div>
+      <em>{item.tag}</em>
+    </div>
+  );
+}
+
+function PreviewCard({ item }: { item: (typeof previews)[number] }) {
+  const cardRef = useRef<HTMLAnchorElement>(null);
+
+  /** Pointer-driven 3D tilt + lift. Transform only; disabled for touch and reduced motion. */
+  const handleMove = (event: ReactPointerEvent<HTMLAnchorElement>) => {
+    const card = cardRef.current;
+    if (!card || event.pointerType === 'touch' || prefersReducedMotion()) return;
+    const rect = card.getBoundingClientRect();
+    const px = (event.clientX - rect.left) / rect.width - 0.5;
+    const py = (event.clientY - rect.top) / rect.height - 0.5;
+    animate(card, {
+      rotateY: px * 9,
+      rotateX: -py * 7,
+      y: -6,
+      scale: 1.012,
+      duration: 420,
+      ease: 'out(3)',
+    });
+  };
+
+  const handleLeave = () => {
+    const card = cardRef.current;
+    if (!card || prefersReducedMotion()) return;
+    animate(card, {
+      rotateY: 0,
+      rotateX: 0,
+      y: 0,
+      scale: 1,
+      duration: 720,
+      ease: 'out(4)',
+    });
+  };
+
+  return (
+    <Link
+      ref={cardRef}
+      to={item.to}
+      className="preview-card"
+      data-reveal
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+    >
+      <div className="preview-card-top">
+        <span className="preview-index">{item.index}</span>
+        <span className="preview-arrow" aria-hidden="true">
+          <ArrowUpRight size={18} />
+        </span>
+      </div>
+      <h3>{item.title}</h3>
+      <p>{item.text}</p>
+      {item.visual}
+      <span className="preview-link">
+        {item.action}
+        <ArrowRight size={15} />
+      </span>
+    </Link>
+  );
+}
+
 export function Home() {
   const revealRef = useScrollReveal<HTMLDivElement>();
 
@@ -139,22 +217,19 @@ export function Home() {
       <div ref={revealRef} className="home-body">
         <section className="trust-section" aria-label="Trust and 2027 readiness">
           <div className="container">
-            <div className="trust-strip">
-              {proofItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div className="trust-item" key={item.label} data-reveal>
-                    <span className="trust-icon">
-                      <Icon size={17} />
-                    </span>
-                    <div>
-                      <strong>{item.label}</strong>
-                      <span>{item.text}</span>
-                    </div>
-                    <em>{item.tag}</em>
-                  </div>
-                );
-              })}
+            <div className="trust-marquee">
+              <div className="trust-rail">
+                <div className="trust-group">
+                  {proofItems.map((item) => (
+                    <ProofItem key={item.label} item={item} />
+                  ))}
+                </div>
+                <div className="trust-group" aria-hidden="true">
+                  {proofItems.map((item) => (
+                    <ProofItem key={item.label} item={item} />
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -181,21 +256,7 @@ export function Home() {
 
             <div className="preview-grid">
               {previews.map((item) => (
-                <Link key={item.id} to={item.to} className="preview-card" data-reveal>
-                  <div className="preview-card-top">
-                    <span className="preview-index">{item.index}</span>
-                    <span className="preview-arrow" aria-hidden="true">
-                      <ArrowUpRight size={18} />
-                    </span>
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                  {item.visual}
-                  <span className="preview-link">
-                    {item.action}
-                    <ArrowRight size={15} />
-                  </span>
-                </Link>
+                <PreviewCard key={item.id} item={item} />
               ))}
             </div>
           </div>

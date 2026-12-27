@@ -17,6 +17,8 @@ import {
 } from '../data/benchmark';
 import { formatResponse, highlightJson } from '../lib/format';
 import { prefersReducedMotion } from '../lib/motion';
+import { useSlidingPill } from '../hooks/useSlidingPill';
+import { AnimatedNumber } from './AnimatedNumber';
 import { AuditModal } from './AuditModal';
 import { ScrambleText } from './ScrambleText';
 import {
@@ -138,13 +140,14 @@ function Report({ result }: { result: EvalResult }) {
         </div>
         <div className="verdict-score">
           <div className="score-big">
-            {result.points}
+            <AnimatedNumber value={result.points} from={0} duration={980} delay={340} ease="out(5)" />
             <span>.0</span>
           </div>
           <div className="score-meta">
             <span>/ {result.maxPoints} rubric pts</span>
             <span>
-              {passedGates}/2 gates passed
+              <AnimatedNumber value={passedGates} from={0} duration={620} delay={480} />/2 gates
+              passed
             </span>
           </div>
         </div>
@@ -195,7 +198,13 @@ function Report({ result }: { result: EvalResult }) {
                 <code>{crit.code}</code>
                 <span>{crit.label}</span>
                 <strong>
-                  {crit.score}/{crit.max}
+                  <AnimatedNumber
+                    value={crit.score}
+                    from={0}
+                    duration={780}
+                    delay={240 + index * 60}
+                  />
+                  /{crit.max}
                 </strong>
               </div>
               <div className="crit-track">
@@ -243,6 +252,10 @@ export function Grader() {
   const [copied, setCopied] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const timers = useRef<number[]>([]);
+  const {
+    containerRef: modeRef,
+    pillRef: modePillRef,
+  } = useSlidingPill<HTMLDivElement>(`mode-${mode}`);
 
   const selected = demoCases.find((item) => item.id === caseId) ?? demoCases[0];
   const result = mode === 'baseline' ? selected.baseline : selected.patched;
@@ -406,11 +419,18 @@ export function Grader() {
 
             <div className="pane-head candidate-head">
               <span className="mono-label">Candidate response</span>
-              <div className="segmented mode-toggle" role="group" aria-label="Candidate version">
+              <div
+                className="segmented mode-toggle pill-track"
+                role="group"
+                aria-label="Candidate version"
+                ref={modeRef}
+              >
+                <span className="toggle-pill" ref={modePillRef} aria-hidden="true" />
                 <button
                   type="button"
                   className={mode === 'baseline' ? 'is-active' : ''}
                   aria-pressed={mode === 'baseline'}
+                  data-pill-active={mode === 'baseline' ? 'true' : 'false'}
                   onClick={() => selectMode('baseline')}
                 >
                   Baseline model
@@ -419,6 +439,7 @@ export function Grader() {
                   type="button"
                   className={mode === 'patched' ? 'is-active' : ''}
                   aria-pressed={mode === 'patched'}
+                  data-pill-active={mode === 'patched' ? 'true' : 'false'}
                   onClick={() => selectMode('patched')}
                 >
                   Prompt patch v2

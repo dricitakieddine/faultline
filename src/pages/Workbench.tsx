@@ -30,12 +30,41 @@ function parseTab(search: string): TabId {
   return value === 'gates' || value === 'coverage' ? value : 'grader';
 }
 
+/** Gates tab body gets its own reveal root so cards added on tab switch animate in. */
+function GatesPanel() {
+  const gatesRef = useScrollReveal<HTMLDivElement>();
+
+  return (
+    <div className="container wb-panel-inner" ref={gatesRef}>
+      <div className="section-head split wb-section-head">
+        <div>
+          <div className="eyebrow">
+            <span className="eyebrow-idx">(02)</span>
+            Safety gates &amp; rubrics
+          </div>
+          <h2>
+            Two gates. Seven criteria.
+            <br />
+            One verdict.
+          </h2>
+        </div>
+        <p className="section-lede">
+          Flip a failed draft to a patched answer and watch the binary gates change. Then compare
+          deterministic gates with a generic LLM-as-a-judge.
+        </p>
+      </div>
+
+      <ComparisonCard />
+      <EvaluationStack />
+    </div>
+  );
+}
+
 export function Workbench() {
   const { search, navigate } = useRouter();
   const active = parseTab(search);
   const { containerRef, pillRef } = useSlidingPill<HTMLDivElement>(active);
   const panelRef = useRef<HTMLDivElement>(null);
-  const gatesRef = useScrollReveal<HTMLDivElement>();
   const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({
     grader: null,
     gates: null,
@@ -53,8 +82,12 @@ export function Workbench() {
     const panel = panelRef.current;
     if (!panel || prefersReducedMotion()) return;
 
-    const timeline = createTimeline({ defaults: { ease: 'out(3)', duration: 420 } });
-    timeline.add(panel, { opacity: [0, 1], y: [18, 0], duration: 460 });
+    const timeline = createTimeline({ defaults: { ease: 'out(4)' } });
+    timeline.add(panel, { opacity: [0, 1], y: [22, 0], duration: 480 }, 0);
+    const head = panel.querySelectorAll('.wb-section-head');
+    if (head.length > 0) {
+      timeline.add(head, { opacity: [0, 1], y: [14, 0], duration: 460 }, 90);
+    }
 
     return () => {
       timeline.revert();
@@ -86,6 +119,7 @@ export function Workbench() {
   return (
     <div className="workbench-page">
       <header className="page-head workbench-head">
+        <div className="page-grid" aria-hidden="true" data-scrub="drift" data-scrub-amp="28" />
         <div className="container">
           <div className="eyebrow">
             <span className="eyebrow-idx">Workbench</span>
@@ -147,30 +181,7 @@ export function Workbench() {
           </div>
         )}
 
-        {active === 'gates' && (
-          <div className="container wb-panel-inner" ref={gatesRef}>
-            <div className="section-head split wb-section-head">
-              <div>
-                <div className="eyebrow">
-                  <span className="eyebrow-idx">(02)</span>
-                  Safety gates &amp; rubrics
-                </div>
-                <h2>
-                  Two gates. Seven criteria.
-                  <br />
-                  One verdict.
-                </h2>
-              </div>
-              <p className="section-lede">
-                Flip a failed draft to a patched answer and watch the binary gates change. Then
-                compare deterministic gates with a generic LLM-as-a-judge.
-              </p>
-            </div>
-
-            <ComparisonCard />
-            <EvaluationStack />
-          </div>
-        )}
+        {active === 'gates' && <GatesPanel />}
 
         {active === 'coverage' && (
           <>

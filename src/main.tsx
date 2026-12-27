@@ -1,22 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/barlow/400.css';
-import '@fontsource/barlow/500.css';
-import '@fontsource/barlow/600.css';
-import '@fontsource/barlow/700.css';
-import '@fontsource/barlow/800.css';
-import '@fontsource/barlow-condensed/600.css';
-import '@fontsource/barlow-condensed/700.css';
-import '@fontsource/barlow-condensed/800.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/ibm-plex-mono/600.css';
-import '@fontsource/noto-sans-arabic/400.css';
-import '@fontsource/noto-sans-arabic/600.css';
-import '@fontsource/noto-sans-arabic/700.css';
 import './styles.css';
 import './styles-app.css';
+import './styles-redesign.css';
 import App from './App';
+
+// Scroll-reveal elements start hidden only when JS enhancement is available.
+// Without this class (or with reduced motion) every section renders visible.
+document.documentElement.classList.add('anim-ready');
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -8,6 +8,7 @@ import {
   type AnchorHTMLAttributes,
   type MouseEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 
 export type RouteLocation = {
@@ -101,9 +102,10 @@ export function useRouter() {
 
 type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
   to: string;
+  ref?: Ref<HTMLAnchorElement>;
 };
 
-export function Link({ to, onClick, target, children, ...rest }: LinkProps) {
+export function Link({ to, onClick, target, children, ref, ...rest }: LinkProps) {
   const { navigate } = useRouter();
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -120,7 +122,7 @@ export function Link({ to, onClick, target, children, ...rest }: LinkProps) {
   };
 
   return (
-    <a href={withBase(to)} target={target} onClick={handleClick} {...rest}>
+    <a ref={ref} href={withBase(to)} target={target} onClick={handleClick} {...rest}>
       {children}
     </a>
   );

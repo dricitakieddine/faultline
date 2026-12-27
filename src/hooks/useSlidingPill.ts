@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import { animate } from 'animejs';
+import { createTimeline } from 'animejs';
 import { prefersReducedMotion } from '../lib/motion';
 
 /**
  * Moves an absolutely positioned pill behind the element that carries
- * `data-pill-active="true"`. Motion uses an Anime.js timeline-style tween.
+ * `data-pill-active="true"`. Motion is a fast, springy Anime.js timeline.
+ * Re-measures after resize, font load, layout changes and RTL flips so the
+ * indicator never lags or misaligns.
  */
 export function useSlidingPill<T extends HTMLElement>(activeKey: string) {
   const containerRef = useRef<T>(null);
@@ -51,20 +53,15 @@ export function useSlidingPill<T extends HTMLElement>(activeKey: string) {
     }
 
     moving.current = true;
-    animate(pill, {
-      x,
-      width,
-      opacity: 1,
-      duration: 520,
-      ease: 'out(3)',
-    });
+    const timeline = createTimeline({ defaults: { ease: 'out(5)' } });
+    timeline.add(pill, { x, width, opacity: 1, duration: 420 }, 0);
 
     // Re-measure once the tween is done in case fonts or labels changed size mid-flight.
     settleTimer.current = window.setTimeout(() => {
       settleTimer.current = null;
       moving.current = false;
       reposition(false);
-    }, 560);
+    }, 470);
   }, []);
 
   useLayoutEffect(() => {
@@ -102,7 +99,7 @@ export function useSlidingPill<T extends HTMLElement>(activeKey: string) {
     const directionObserver = new MutationObserver(softReposition);
     directionObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['dir'],
+      attributeFilter: ['dir', 'style', 'class'],
     });
 
     if (document.fonts?.ready) {

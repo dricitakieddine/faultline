@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, createTimeline, splitText, stagger } from 'animejs';
 import { Link } from '../router';
 import { prefersReducedMotion } from '../lib/motion';
@@ -208,8 +208,8 @@ function MotorDial() {
                 strokeWidth="11"
                 strokeLinecap="round"
               />
-              <circle cx={phase.sx} cy={phase.sy} r="3.4" fill={phase.color} />
-              <circle cx={phase.ex} cy={phase.ey} r="3.4" fill={phase.color} />
+              <circle className="phase-tick" cx={phase.sx} cy={phase.sy} r="3.4" fill={phase.color} />
+              <circle className="phase-tick" cx={phase.ex} cy={phase.ey} r="3.4" fill={phase.color} />
             </g>
           ))}
 
@@ -328,6 +328,42 @@ function MotorDial() {
   );
 }
 
+/** Live ticking readouts under the hero stats. Values drift like a running phase monitor. */
+function LiveReadouts() {
+  const [values, setValues] = useState({ hz: 50.0, temp: 41.2, vib: 2.8 });
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setValues({
+        hz: 49.9 + Math.random() * 0.2,
+        temp: 40.6 + Math.random() * 2.2,
+        vib: 2.4 + Math.random() * 0.9,
+      });
+    }, 1800);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <div className="hero-telemetry" dir="ltr" aria-hidden="true">
+      <span className="tele-item">
+        <i className="tele-dot" />
+        <em>Supply</em>
+        <b>{values.hz.toFixed(1)} Hz</b>
+      </span>
+      <span className="tele-item">
+        <i className="tele-dot" />
+        <em>Winding</em>
+        <b>{values.temp.toFixed(1)} °C</b>
+      </span>
+      <span className="tele-item">
+        <i className="tele-dot" />
+        <em>Vibration</em>
+        <b>{values.vib.toFixed(1)} mm/s</b>
+      </span>
+    </div>
+  );
+}
+
 export function Hero() {
   const root = useRef<HTMLElement>(null);
 
@@ -336,34 +372,84 @@ export function Hero() {
     if (!element || prefersReducedMotion()) return;
 
     const title = element.querySelector<HTMLElement>('.hero-title');
-    const splitter = title ? splitText(title, { chars: true, accessible: true }) : null;
-    const chars = splitter ? splitter.chars : [];
+    const rtl = document.documentElement.dir === 'rtl';
+    // English headline splits into words. In RTL the lines animate whole, so no
+    // individual Arabic or mirrored glyphs are ever split or reordered.
+    const splitter = title && !rtl ? splitText(title, { words: true, accessible: true }) : null;
+    const words = splitter ? splitter.words : [];
+    const lines = Array.from(element.querySelectorAll<HTMLElement>('.hero-line'));
+    const headline = words.length > 0 ? words : lines;
 
     const pick = (selector: string) => Array.from(element.querySelectorAll(selector));
     const badge = pick('.hero-badge');
     const sub = pick('.hero-sub');
-    const actions = pick('.hero-actions');
+    const actionButtons = pick('.hero-actions .btn');
     const stats = pick('.hero-stats');
+    const telemetry = pick('.hero-telemetry');
     const foot = pick('.hero-foot');
     const dial = pick('.dial-svg');
     const ringTicks = pick('.ring-ticks');
-    const tickLines = Array.from(element.querySelectorAll('.dial-tick'));
-    const arcs = Array.from(element.querySelectorAll('.dial-arc'));
-    const chips = Array.from(element.querySelectorAll('.hero-chip'));
+    const tickLines = pick('.dial-tick');
+    const arcs = pick('.dial-arc');
+    const chips = pick('.hero-chip');
+    const phaseTicks = pick('.phase-tick');
 
-    const timeline = createTimeline({ defaults: { ease: 'out(3)', duration: 800 } });
+    const timeline = createTimeline({ defaults: { ease: 'out(4)', duration: 800 } });
     timeline
       .add(badge, { opacity: [0, 1], y: [-12, 0], duration: 520 }, 40)
-      .add(dial, { opacity: [0, 1], scale: [0.94, 1], duration: 1000 }, 80)
-      .add(chars, { y: [38, 0], opacity: [0, 1], rotate: [5, 0], duration: 850, delay: stagger(14) }, 120)
-      .add(ringTicks, { rotate: [-26, 0], opacity: [0, 1], duration: 1150, ease: 'out(4)' }, 140)
-      .add(tickLines, { opacity: [0, 1], duration: 420, delay: stagger(8, { from: 'center' }) }, 240)
-      .add(arcs, { strokeDashoffset: [100, 0], duration: 1100, delay: stagger(55) }, 260)
-      .add(sub, { opacity: [0, 1], y: [14, 0], duration: 700 }, 430)
-      .add(actions, { opacity: [0, 1], y: [14, 0], duration: 700 }, 510)
-      .add(stats, { opacity: [0, 1], y: [14, 0], duration: 700 }, 590)
-      .add(chips, { opacity: [0, 1], y: [16, 0], scale: [0.96, 1], duration: 620, delay: stagger(90) }, 680)
-      .add(foot, { opacity: [0, 1], duration: 600 }, 780);
+      .add(
+        headline,
+        {
+          y: [34, 0],
+          opacity: [0, 1],
+          rotate: [2.4, 0],
+          duration: 820,
+          delay: stagger(rtl ? 90 : 26),
+        },
+        120,
+      )
+      .add(
+        dial,
+        { opacity: [0, 1], scale: [0.86, 1], rotate: [-16, 0], duration: 1150, ease: 'out(5)' },
+        140,
+      )
+      .add(ringTicks, { rotate: [-40, 0], opacity: [0, 1], duration: 1200, ease: 'out(4)' }, 180)
+      .add(tickLines, { opacity: [0, 1], duration: 420, delay: stagger(7, { from: 'center' }) }, 280)
+      .add(arcs, { strokeDashoffset: [100, 0], duration: 1100, delay: stagger(55) }, 320)
+      .add(sub, { opacity: [0, 1], y: [16, 0], duration: 700 }, 460)
+      .add(
+        actionButtons,
+        {
+          opacity: [0, 1],
+          y: [18, 0],
+          scale: [0.9, 1],
+          duration: 780,
+          delay: stagger(95),
+          ease: 'out(5)',
+          onComplete: () => {
+            // Hand transform control back to CSS so hover lift and press spring work.
+            actionButtons.forEach((node) => {
+              (node as HTMLElement).style.transform = '';
+            });
+          },
+        },
+        560,
+      )
+      .add(stats, { opacity: [0, 1], y: [14, 0], duration: 700 }, 640)
+      .add(telemetry, { opacity: [0, 1], y: [12, 0], duration: 620 }, 700)
+      .add(
+        chips,
+        {
+          opacity: [0, 1],
+          y: [16, 0],
+          scale: [0.94, 1],
+          duration: 660,
+          delay: stagger(100),
+          ease: 'out(5)',
+        },
+        720,
+      )
+      .add(foot, { opacity: [0, 1], duration: 600 }, 820);
 
     const loops = [
       animate(element.querySelectorAll('.ring-orbit'), {
@@ -392,6 +478,14 @@ export function Hero() {
         ease: 'inOut(2)',
         delay: stagger(230),
       }),
+      animate(phaseTicks, {
+        scale: [1, 1.9, 1],
+        opacity: [1, 0.35, 1],
+        duration: 1700,
+        loop: true,
+        ease: 'inOut(2)',
+        delay: stagger(260),
+      }),
     ];
 
     return () => {
@@ -403,6 +497,7 @@ export function Hero() {
 
   return (
     <section className="hero home-hero" ref={root} aria-labelledby="home-title">
+      <div className="hero-grid" aria-hidden="true" data-scrub="rise" data-scrub-amp="70" />
       <div className="hero-bg" aria-hidden="true" />
 
       <div className="container hero-inner">
@@ -465,6 +560,8 @@ export function Hero() {
               <dd className="stat-zero">00</dd>
             </div>
           </dl>
+
+          <LiveReadouts />
         </div>
 
         <div className="hero-visual hero-reveal">

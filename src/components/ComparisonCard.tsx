@@ -86,7 +86,7 @@ export function ComparisonCard() {
         </div>
 
         <div
-          className="segmented compare-toggle"
+          className="segmented compare-toggle pill-track"
           role="group"
           aria-label="Comparison emphasis"
           ref={containerRef}
