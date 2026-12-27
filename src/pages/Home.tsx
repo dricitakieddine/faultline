@@ -53,6 +53,7 @@ const previews = [
     to: '/workbench?tab=grader',
     visual: (
       <div className="pv-visual pv-terminal" aria-hidden="true">
+        <span className="pv-scan" />
         <span className="pv-terminal-bar">
           <i />
           <i />
@@ -87,6 +88,7 @@ const previews = [
     to: '/workbench?tab=gates',
     visual: (
       <div className="pv-visual pv-gates" aria-hidden="true">
+        <span className="pv-scan" />
         <span className="pv-gate">
           <Shield size={13} /> GATE-01 <b>LOTO</b> <Check size={12} />
         </span>
@@ -112,6 +114,7 @@ const previews = [
     to: '/workbench?tab=coverage',
     visual: (
       <div className="pv-visual pv-coverage" aria-hidden="true">
+        <span className="pv-scan" />
         <div className="pv-schematic">
           <span className="pv-sch-line" />
           <span className="pv-sch-node" />

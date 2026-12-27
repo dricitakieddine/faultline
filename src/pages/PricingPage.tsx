@@ -29,7 +29,7 @@ const steps = [
 ];
 
 export function PricingPage() {
-  const revealRef = useScrollReveal<HTMLDivElement>({ y: 32, staggerStep: 90 });
+  const revealRef = useScrollReveal<HTMLDivElement>({ y: 54, staggerStep: 100 });
 
   return (
     <>

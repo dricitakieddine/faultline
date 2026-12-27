@@ -173,6 +173,11 @@ function CostEstimator() {
   const annual = monthly * 12;
   const ticketsFill = ((tickets - 5) / (500 - 5)) * 100;
   const hourlyFill = ((hourly - 50) / (5000 - 50)) * 100;
+  // Log scale keeps the bar readable from $5k to $2.5M exposure per month.
+  const meterFill = Math.max(
+    5,
+    Math.min(100, (Math.log10(Math.max(monthly, 1)) / Math.log10(2_500_000)) * 100),
+  );
 
   return (
     <section className="section estimator-section" aria-labelledby="estimator-title">
@@ -285,6 +290,17 @@ function CostEstimator() {
               />{' '}
               per year at your inputs.
             </p>
+            <div
+              className="estimator-meter"
+              aria-hidden="true"
+              style={{ '--fill': `${meterFill}%` } as CSSProperties}
+            >
+              <span />
+            </div>
+            <div className="estimator-meter-scale" aria-hidden="true">
+              <span>EXPOSURE</span>
+              <span>VS $2.5M / MO CEILING</span>
+            </div>
           </div>
         </div>
       </div>
@@ -298,7 +314,7 @@ export function Pilot() {
   const [submitted, setSubmitted] = useState<SubmittedRequest | null>(null);
   const [sending, setSending] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const gridRef = useScrollReveal<HTMLDivElement>({ y: 30, staggerStep: 80 });
+  const gridRef = useScrollReveal<HTMLDivElement>({ y: 54, staggerStep: 90 });
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
 
@@ -307,23 +323,23 @@ export function Pilot() {
     if (submitted) return;
     const form = formRef.current;
     if (!form || prefersReducedMotion()) return;
-    const timeline = createTimeline({ defaults: { ease: 'out(4)', duration: 520 } });
-    step(timeline, form.querySelector('.pilot-form-head'), { opacity: [0, 1], y: [14, 0] }, 0);
-    step(timeline, form.querySelector('.field-row'), { opacity: [0, 1], y: [14, 0] }, 80);
+    const timeline = createTimeline({ defaults: { ease: 'out(5)', duration: 580 } });
+    step(timeline, form.querySelector('.pilot-form-head'), { opacity: [0, 1], y: [26, 0] }, 0);
+    step(timeline, form.querySelector('.field-row'), { opacity: [0, 1], y: [26, 0] }, 90);
     step(
       timeline,
       Array.from(form.querySelectorAll(':scope > .field')),
-      { opacity: [0, 1], y: [14, 0], delay: stagger(70) },
-      150,
+      { opacity: [0, 1], y: [24, 0], scale: [0.98, 1], delay: stagger(85) },
+      170,
     );
     step(
       timeline,
       form.querySelector('.pilot-submit'),
       {
         opacity: [0, 1],
-        y: [12, 0],
-        scale: [0.97, 1],
-        duration: 560,
+        y: [20, 0],
+        scale: [0.93, 1],
+        duration: 640,
         onComplete: () => {
           const submit = form.querySelector<HTMLElement>('.pilot-submit');
           if (submit) submit.style.transform = '';
@@ -346,7 +362,7 @@ export function Pilot() {
     step(
       timeline,
       root.querySelector('.pilot-success-icon'),
-      { opacity: [0, 1], scale: [0.2, 1], rotate: [-40, 0], duration: 720, ease: 'out(5)' },
+      { opacity: [0, 1], scale: [0.1, 1], rotate: [-70, 0], duration: 860, ease: 'out(5)' },
       0,
     );
     step(timeline, root.querySelector('h3'), { opacity: [0, 1], y: [14, 0] }, 120);

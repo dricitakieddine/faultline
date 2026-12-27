@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
-import { createTimeline } from 'animejs';
+import { createTimeline, stagger } from 'animejs';
 import { useRouter } from '../router';
 import { Grader } from '../components/Grader';
 import { EvaluationStack } from '../components/Toolbox';
@@ -65,6 +65,7 @@ export function Workbench() {
   const active = parseTab(search);
   const { containerRef, pillRef } = useSlidingPill<HTMLDivElement>(active);
   const panelRef = useRef<HTMLDivElement>(null);
+  const wipeRef = useRef<HTMLSpanElement>(null);
   const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({
     grader: null,
     gates: null,
@@ -82,11 +83,24 @@ export function Workbench() {
     const panel = panelRef.current;
     if (!panel || prefersReducedMotion()) return;
 
-    const timeline = createTimeline({ defaults: { ease: 'out(4)' } });
-    timeline.add(panel, { opacity: [0, 1], y: [22, 0], duration: 480 }, 0);
+    const timeline = createTimeline({ defaults: { ease: 'out(5)' } });
+    const wipe = wipeRef.current;
+    if (wipe) {
+      timeline.add(
+        wipe,
+        {
+          x: ['-160%', '360%'],
+          opacity: [0, 0.9, 0.9, 0],
+          duration: 760,
+          ease: 'inOut(2)',
+        },
+        0,
+      );
+    }
+    timeline.add(panel, { opacity: [0, 1], y: [34, 0], duration: 540 }, 50);
     const head = panel.querySelectorAll('.wb-section-head');
     if (head.length > 0) {
-      timeline.add(head, { opacity: [0, 1], y: [14, 0], duration: 460 }, 90);
+      timeline.add(head, { opacity: [0, 1], y: [26, 0], duration: 560, delay: stagger(80) }, 110);
     }
 
     return () => {
@@ -175,6 +189,7 @@ export function Workbench() {
         aria-labelledby={`wb-tab-${active}`}
         tabIndex={0}
       >
+        <span className="wb-wipe" ref={wipeRef} aria-hidden="true" />
         {active === 'grader' && (
           <div className="container wb-panel-inner">
             <Grader />
