@@ -13,16 +13,16 @@ type RevealOptions = {
 
 /**
  * Scroll-aware reveal built on Anime.js.
- * Elements reveal as soon as they approach the viewport. Elements already in view
- * reveal at once; elements below the fold reveal when they scroll in. Elements that
- * are jumped past (fast scroll, scrollbar drag, anchor jump) reveal on the next scan,
- * so nothing stays hidden. New nodes added by tabs or accordions are picked up through
- * a MutationObserver.
+ * Elements rise, scale in and fade as soon as they approach the viewport. Elements already
+ * in view reveal at once; elements below the fold reveal when they scroll in. Elements that
+ * are jumped past (fast scroll, scrollbar drag, anchor jump) reveal on the next scan, so
+ * nothing stays hidden. New nodes added by tabs or accordions are picked up through a
+ * MutationObserver.
  */
 export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
   options: RevealOptions = {},
 ) {
-  const { selector = '[data-reveal]', y = 28, x = 0, duration = 860, staggerStep = 80 } = options;
+  const { selector = '[data-reveal]', y = 48, x = 0, duration = 920, staggerStep = 95 } = options;
   const ref = useRef<T>(null);
 
   useLayoutEffect(() => {
@@ -47,9 +47,10 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
       const params: Record<string, unknown> = {
         opacity: [0, 1],
         y: [y, 0],
+        scale: [0.955, 1],
         duration,
         delay: stagger(staggerStep),
-        ease: 'out(4)',
+        ease: 'out(5)',
       };
       if (x !== 0) params.x = [x, 0];
       animate(items, params as never);
