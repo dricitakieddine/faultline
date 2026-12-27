@@ -31,9 +31,9 @@ export function Footer() {
               <span className="footer-head">Company</span>
               <Link to="/pricing">Pricing</Link>
               <Link to="/pricing#faq">FAQ</Link>
-              <Link to="/pilot">Book a 14-day audit</Link>
               <Link to="/docs">Docs</Link>
               <Link to="/privacy">Privacy</Link>
+              <Link to="/pilot">Book a 14-day audit</Link>
             </div>
             <div className="footer-col">
               <span className="footer-head">Suite status</span>
