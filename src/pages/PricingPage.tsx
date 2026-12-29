@@ -22,9 +22,9 @@ const steps = [
   {
     index: '03',
     icon: Lock,
-    title: 'Air-Gapped Container',
-    text: 'A single container for isolated plants. No outbound network is required to run the suite.',
-    chips: ['No outbound network', 'Runs on-prem'],
+    title: 'Air-Gapped Container (Planned)',
+    text: 'Isolated on-prem container deployment for air-gapped plants. Planned for future tiers.',
+    chips: ['No outbound network', 'Runs on-prem', 'Planned'],
   },
 ];
 

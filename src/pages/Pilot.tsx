@@ -58,8 +58,8 @@ const deploymentOptions: {
   },
   {
     value: 'airgapped',
-    label: 'Air-Gapped',
-    text: 'On-prem container, no outbound network.',
+    label: 'Air-Gapped (Planned)',
+    text: 'On-prem container, no outbound network. Planned.',
     icon: Lock,
   },
 ];
@@ -122,8 +122,15 @@ const emptyValues: FormValues = {
   deployment: '',
 };
 
-/** Optional JSON form endpoint (Formspree, Web3Forms, ...). Empty = local demo confirmation. */
-const FORM_ENDPOINT = (import.meta.env.VITE_FORM_ENDPOINT ?? '').trim();
+/**
+ * Web3Forms (free, 250 submissions/month, no backend on GitHub Pages).
+ * Set VITE_WEB3FORMS_KEY and VITE_WEB3FORMS_EMAIL in .env.local or repo secrets.
+ * Without a key the form stays in local demo mode and says so.
+ */
+const WEB3FORMS_KEY = (import.meta.env.VITE_WEB3FORMS_KEY ?? '').trim();
+const FORM_ENDPOINT = 'https://api.web3forms.com/submit';
+const FORM_READY = Boolean(WEB3FORMS_KEY);
+
 
 type SubmittedRequest = {
   values: FormValues;
@@ -416,8 +423,8 @@ export function Pilot() {
       email: values.email.trim(),
     };
 
-    // No endpoint configured: keep the local demo confirmation.
-    if (!FORM_ENDPOINT) {
+    // No endpoint configured or no access key: keep the local demo confirmation.
+    if (!FORM_READY) {
       setSubmitError(null);
       setSubmitted({ values: cleaned, delivery: 'demo' });
       return;
@@ -430,13 +437,14 @@ export function Pilot() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          company: cleaned.company,
+          access_key: WEB3FORMS_KEY,
+          from_name: cleaned.company,
           email: cleaned.email,
           asset: cleaned.asset,
-          languages: cleaned.languages,
+          languages: cleaned.languages.join(', '),
           deployment: cleaned.deployment,
-          source: 'faultline-pilot',
-          _subject: 'FAULTLINE 14-day audit request',
+          subject: 'FAULTLINE 14-day audit request',
+          botcheck: '',
         }),
       });
       if (!response.ok) {
@@ -561,8 +569,8 @@ export function Pilot() {
           <div className="pilot-form-wrap">
             <div className="pilot-form-card">
               <div className="form-demo-note" role="note">
-                {FORM_ENDPOINT && submitted?.delivery !== 'demo'
-                  ? 'AUDIT INTAKE — requests are sent to the configured form endpoint.'
+                {FORM_READY && submitted?.delivery !== 'demo'
+                  ? 'AUDIT INTAKE — requests are sent to the configured Web3Forms endpoint.'
                   : 'DEMO FORM — front-end only. No data leaves your browser.'}
               </div>
 
@@ -618,7 +626,23 @@ export function Pilot() {
                   </div>
                 </div>
               ) : (
-                <form className="pilot-form" onSubmit={handleSubmit} noValidate ref={formRef}>
+                  <form className="pilot-form" onSubmit={handleSubmit} noValidate ref={formRef}>
+                    {FORM_READY && (
+                      <>
+                        <input
+                          type="hidden"
+                          name="access_key"
+                          value={WEB3FORMS_KEY}
+                          aria-hidden="true"
+                        />
+                        <input
+                          type="checkbox"
+                          name="botcheck"
+                          aria-hidden="true"
+                          style={{ display: 'none' }}
+                        />
+                      </>
+                    )}
                   <div className="pilot-form-head">
                     <span className="mono-label">Audit intake</span>
                     <h3>Tell us what to test.</h3>
@@ -800,8 +824,8 @@ export function Pilot() {
                     <ArrowUpRight size={16} />
                   </button>
                   <p className="pilot-form-foot">
-                    {FORM_ENDPOINT
-                      ? 'Sent to the configured form endpoint · not stored in this site'
+                    {FORM_READY
+                      ? 'Sent to Web3Forms · not stored in this site'
                       : 'Demo only · no data is sent or stored'}{' '}
                     · <Globe size={12} /> EN / FR / AR
                   </p>

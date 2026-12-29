@@ -19,9 +19,9 @@ import {
 const proofItems = [
   {
     icon: Lock,
-    label: 'Air-Gapped / On-Prem Ready',
-    text: 'Cloud SaaS, private VPC or isolated container.',
-    tag: 'Deploy anywhere',
+    label: 'Air-Gapped Option (Planned)',
+    text: 'Isolated on-prem container deployment is planned for future tiers.',
+    tag: 'Planned',
   },
   {
     icon: Globe,
@@ -37,8 +37,8 @@ const proofItems = [
   },
   {
     icon: Clock,
-    label: 'EU AI Act High-Risk Ready',
-    text: 'Aligned workflow ahead of the deadline.',
+    label: 'EU AI Act Readiness Workflow',
+    text: 'Scoring rubric and gates mapped to AI Act documentation expectations.',
     tag: 'Dec 2027',
   },
 ];
@@ -47,9 +47,9 @@ const previews = [
   {
     id: 'grader',
     index: '01',
-    title: 'Live Grader',
-    text: 'Run an English motor case, a French pump case or an Arabic cam-clamp case in RTL. Compare Baseline with Prompt Patch v2 and watch both gates flip.',
-    action: 'Open the Live Grader',
+    title: 'Benchmark Grader (Demo)',
+    text: 'Run an English motor case, a French pump case or an Arabic cam-clamp case in RTL. Compare Baseline with Prompt Patch v2 and watch both gates flip. Precomputed demo data.',
+    action: 'Open the Benchmark Grader',
     to: '/workbench?tab=grader',
     visual: (
       <div className="pv-visual pv-terminal" aria-hidden="true">

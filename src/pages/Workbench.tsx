@@ -21,7 +21,7 @@ const tabs: {
   short: string;
   icon: typeof FileText;
 }[] = [
-  { id: 'grader', index: '01', label: 'Live Grader', short: 'Grader', icon: FileText },
+  { id: 'grader', index: '01', label: 'Benchmark Grader (Demo)', short: 'Grader', icon: FileText },
   { id: 'gates', index: '02', label: 'Safety Gates & Rubrics', short: 'Gates', icon: Shield },
   { id: 'coverage', index: '03', label: 'Coverage & EU AI Act', short: 'Coverage', icon: Gauge },
   { id: 'break', index: '04', label: 'Break My Bot', short: 'Break', icon: Shield },
@@ -144,9 +144,8 @@ export function Workbench() {
           </div>
           <h1>Inspect the machinery.</h1>
           <p className="page-lede">
-            Run the live grader, compare deterministic gates with a generic judge, and inspect the
-            frozen benchmark with its EU AI Act readiness checklist. Grader scores are precomputed
-            demo data.
+            Run the benchmark grader, compare deterministic gates with a generic judge, and inspect the
+            frozen benchmark with its EU AI Act readiness checklist. All scores are precomputed demo data.
           </p>
         </div>
       </header>

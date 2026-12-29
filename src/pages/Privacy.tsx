@@ -19,9 +19,11 @@ export function Privacy() {
         <section className="section" style={{ paddingBlock: '40px' }}>
           <h2>What we collect</h2>
           <p>
-            The public demo collects no personal data. If you submit the audit intake form with a
-            configured form endpoint, the submitted fields are delivered to that endpoint (Formspree
-            or your own) under its own privacy policy.
+            The public demo collects no personal data during normal browsing. If you submit the
+            audit intake form on the pilot page and a Web3Forms access key is configured, the
+            submitted fields (company, email, asset class, languages, deployment preference) are
+            delivered to Web3Forms under their own privacy policy. Without a configured key, the
+            form stays in local demo mode and nothing is sent or stored.
           </p>
         </section>
 
