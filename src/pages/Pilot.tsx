@@ -124,12 +124,14 @@ const emptyValues: FormValues = {
 
 /**
  * Web3Forms (free, 250 submissions/month, no backend on GitHub Pages).
- * Set VITE_WEB3FORMS_KEY and VITE_WEB3FORMS_EMAIL in .env.local or repo secrets.
- * Without a key the form stays in local demo mode and says so.
+ * Set VITE_WEB3FORMS_KEY in GitHub repo Secrets (Settings → Secrets → Actions)
+ * so it is inlined into the production build.
+ * Without a key the form is unavailable in production — no confirmation is shown.
  */
 const WEB3FORMS_KEY = (import.meta.env.VITE_WEB3FORMS_KEY ?? '').trim();
 const FORM_ENDPOINT = 'https://api.web3forms.com/submit';
 const FORM_READY = Boolean(WEB3FORMS_KEY);
+const CONTACT_EMAIL = 'dricitakieddine75@gmail.com';
 
 
 type SubmittedRequest = {
@@ -423,10 +425,9 @@ export function Pilot() {
       email: values.email.trim(),
     };
 
-    // No endpoint configured or no access key: keep the local demo confirmation.
+    // No access key configured: form is unavailable in production. Never show a demo confirmation.
     if (!FORM_READY) {
-      setSubmitError(null);
-      setSubmitted({ values: cleaned, delivery: 'demo' });
+      setSubmitError(`The audit intake form is not configured. Please contact ${CONTACT_EMAIL} directly to request a 14-day safety audit.`);
       return;
     }
 
@@ -456,18 +457,10 @@ export function Pilot() {
         error instanceof Error && error.message
           ? error.message.replace(/\.?$/, '.')
           : 'The form service could not be reached.';
-      setSubmitError(`${detail} Check your connection and try again, or use the local demo confirmation.`);
+      setSubmitError(`${detail} Check your connection and try again, or contact ${CONTACT_EMAIL} directly.`);
     } finally {
       setSending(false);
     }
-  };
-
-  const useDemoFallback = () => {
-    setSubmitError(null);
-    setSubmitted({
-      values: { ...values, company: values.company.trim(), email: values.email.trim() },
-      delivery: 'demo',
-    });
   };
 
   const submittedValues = submitted?.values;
@@ -569,12 +562,20 @@ export function Pilot() {
           <div className="pilot-form-wrap">
             <div className="pilot-form-card">
               <div className="form-demo-note" role="note">
-                {FORM_READY && submitted?.delivery !== 'demo'
+                {FORM_READY
                   ? 'AUDIT INTAKE — requests are sent to the configured Web3Forms endpoint.'
-                  : 'DEMO FORM — front-end only. No data leaves your browser.'}
+                  : 'Form unavailable — contact dricitakieddine75@gmail.com directly.'}
               </div>
 
-              {submitted ? (
+              {!FORM_READY ? (
+                <div className="pilot-unavailable" role="alert">
+                  <h3>Form unavailable</h3>
+                  <p>
+                    The audit intake form is not configured. Please contact{' '}
+                    {CONTACT_EMAIL} directly to request a 14-day safety audit.
+                  </p>
+                </div>
+              ) : submitted ? (
                 <div className="pilot-success" role="status" aria-live="polite" ref={successRef}>
                   <span className="pilot-success-icon">
                     <Check size={22} />
@@ -809,9 +810,6 @@ export function Pilot() {
                     <div className="pilot-submit-error" role="alert">
                       <strong>Request not sent.</strong>
                       <p>{submitError}</p>
-                      <button type="button" className="btn btn-outline btn-sm" onClick={useDemoFallback}>
-                        Continue with local demo confirmation
-                      </button>
                     </div>
                   )}
 
@@ -824,9 +822,7 @@ export function Pilot() {
                     <ArrowUpRight size={16} />
                   </button>
                   <p className="pilot-form-foot">
-                    {FORM_READY
-                      ? 'Sent to Web3Forms · not stored in this site'
-                      : 'Demo only · no data is sent or stored'}{' '}
+                    Sent to Web3Forms · not stored in this site{' '}
                     · <Globe size={12} /> EN / FR / AR
                   </p>
                 </form>
