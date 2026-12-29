@@ -996,3 +996,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media print {
   .site-header, .scroll-progress, .hero-stage { display: none; }
 }
+
+/* Home page redesign overrides */
+body {
+  background: #040406 !important;
+  color: #FFFFFF !important;
+}
