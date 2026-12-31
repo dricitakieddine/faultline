@@ -23,13 +23,13 @@ const tabs: {
 }[] = [
   { id: 'grader', index: '01', label: 'Benchmark Grader (Demo)', short: 'Grader', icon: FileText },
   { id: 'gates', index: '02', label: 'Safety Gates & Rubrics', short: 'Gates', icon: Shield },
-  { id: 'coverage', index: '03', label: 'Coverage & EU AI Act', short: 'Coverage', icon: Gauge },
+  { id: 'coverage', index: '03', label: 'Coverage', short: 'Coverage', icon: Gauge },
   { id: 'break', index: '04', label: 'Break My Bot', short: 'Break', icon: Shield },
 ];
 
 function parseTab(search: string): TabId {
-      const value = new URLSearchParams(search).get('tab');
-    return value === 'gates' || value === 'coverage' || value === 'break' ? value : 'grader';
+  const value = new URLSearchParams(search).get('tab');
+  return value === 'gates' || value === 'coverage' || value === 'break' ? value : 'grader';
 }
 
 /** Gates tab body gets its own reveal root so cards added on tab switch animate in. */
@@ -40,24 +40,19 @@ function GatesPanel() {
     <div className="container wb-panel-inner" ref={gatesRef}>
       <div className="section-head split wb-section-head">
         <div>
-          <div className="eyebrow">
-            <span className="eyebrow-idx">(02)</span>
-            Safety gates &amp; rubrics
-          </div>
           <h2>
             Two gates. Seven criteria.
             <br />
             One verdict.
           </h2>
+          <p className="section-lede">
+            Flip a failed draft to a patched answer and watch the binary gates change. Then compare
+            deterministic gates with a generic LLM-as-a-judge.
+          </p>
         </div>
-        <p className="section-lede">
-          Flip a failed draft to a patched answer and watch the binary gates change. Then compare
-          deterministic gates with a generic LLM-as-a-judge.
-        </p>
+        <ComparisonCard />
+        <EvaluationStack />
       </div>
-
-      <ComparisonCard />
-      <EvaluationStack />
     </div>
   );
 }
@@ -145,7 +140,7 @@ export function Workbench() {
           <h1>Inspect the machinery.</h1>
           <p className="page-lede">
             Run the benchmark grader, compare deterministic gates with a generic judge, and inspect the
-            frozen benchmark with its EU AI Act readiness checklist. All scores are precomputed demo data.
+            frozen benchmark with its readiness checklist. All scores are precomputed demo data.
           </p>
         </div>
       </header>

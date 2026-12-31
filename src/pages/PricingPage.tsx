@@ -1,7 +1,7 @@
 import { Link } from '../router';
 import { Pricing, Faq } from '../components/Pricing';
 import { FinalCta } from '../components/FinalCta';
-import { Check, Cloud, Lock, Server } from '../components/Icons';
+import { Cloud, Lock, Server } from '../components/Icons';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
 const steps = [
@@ -49,20 +49,7 @@ export function PricingPage() {
             A flat platform base plus evaluation volume. No per-seat tax on the engineers who
             actually use the suite. Deploy in the cloud, in your VPC or fully air-gapped.
           </p>
-          <div className="cap-badges page-badges">
-            <span>
-              <Check size={12} />
-              Flat base + eval volume
-            </span>
-            <span>
-              <Check size={12} />
-              EU AI Act–aligned workflow
-            </span>
-            <span>
-              <Check size={12} />
-              On-prem ready
-            </span>
-          </div>
+          {/* No invented claims - hybrid pricing copy only */}
         </div>
       </header>
 

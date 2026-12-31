@@ -19,9 +19,9 @@ export function Docs() {
         <section className="section" style={{ paddingBlock: '40px' }}>
           <h2>Cases</h2>
           <p>
-            50 locked industrial fault cases across motors, pumps and a 5 kN cam clamp, in English,
-            French and Arabic. Each case has a prompt, expected primary cause (ground truth) and
-            precomputed candidate responses.
+            Three prepared industrial fault cases across motors, pumps and a 5 kN cam clamp, in
+            English, French and Arabic. Each case has a prompt, expected primary cause (ground
+            truth) and precomputed candidate responses.
           </p>
         </section>
 

@@ -42,3 +42,21 @@ export function FaultlineMark({
 }
 
 FaultlineMark.displayName = 'FaultlineMark';
+
+/**
+ * Full logo: mark + wordmark "FAULTLINE".
+ */
+export function Logo({ size = 28, className }: { size?: number | string; className?: string }) {
+  return (
+    <a
+      className={`logo ${className ?? ''}`}
+      href="/"
+      aria-label="FAULTLINE home"
+    >
+      <FaultlineMark size={size} title="FAULTLINE" />
+      <span className="fl-wordmark">FAULTLINE</span>
+    </a>
+  );
+}
+
+Logo.displayName = 'Logo';

@@ -37,14 +37,13 @@ export function Home() {
         <div className="container fl-hero-inner">
           <div className="fl-hero-copy">
             <h1 className="fl-hero-title">
-              <span className="fl-line fl-line-1">Deterministic safety evals</span>
-              <span className="fl-line fl-line-2">for industrial AI</span>
-              <span className="fl-line fl-line-3">before it reaches the plant floor.</span>
+              Deterministic safety evals
+              <br />
+              for industrial AI
             </h1>
             <p className="fl-hero-sub">
               We score your troubleshooting assistant against 50 locked fault
-              cases, two binary safety gates, and three languages. No invented
-              specs. No black-box judgment.
+              cases, two binary safety gates, and three languages.
             </p>
             <button className="fl-hero-btn" onClick={() => window.location.href = '/pilot'}>
               Request an audit
@@ -78,8 +77,6 @@ export function Home() {
           </div>
         </div>
       </section>
-
-      <div className="fl-divider" />
 
       <section className="fl-tested">
         <div className="container">

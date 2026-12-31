@@ -23,7 +23,7 @@ export function FinalCta() {
             </div>
             <h2 data-reveal>Ship AI that knows when to stop.</h2>
             <p data-reveal>
-              Score your copilot on the 50-case benchmark, or book a 14-day safety audit and get a
+              Score your copilot on the prepared benchmark, or book a 14-day safety audit and get a
               custom failure dataset built from your own assets.
             </p>
             <div className="cta-actions" data-reveal>
@@ -35,49 +35,6 @@ export function FinalCta() {
                 Open the workbench
               </Link>
             </div>
-            <div className="cta-meta" data-reveal>
-              50 CASES · 7 CRITERIA · EN / FR / AR · ZERO INVENTED SPECS
-            </div>
-          </div>
-
-          <div className="cta-dial" aria-hidden="true" data-reveal>
-            <svg viewBox="0 0 380 380">
-              <defs>
-                <path
-                  id="ctaCircle"
-                  d="M 190 190 m -150 0 a 150 150 0 1 1 300 0 a 150 150 0 1 1 -300 0"
-                />
-              </defs>
-              <circle cx="190" cy="190" r="178" fill="none" stroke="#151514" strokeOpacity="0.28" />
-              <circle
-                cx="190"
-                cy="190"
-                r="169"
-                fill="none"
-                stroke="#151514"
-                strokeOpacity="0.6"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeDasharray="0.5 10"
-              />
-              <g className="cta-ring">
-                <text className="cta-ring-text">
-                  <textPath href="#ctaCircle" startOffset="0">
-                    EVALUATE · GROUND · VALIDATE · REPEAT · EVALUATE · GROUND · VALIDATE · REPEAT ·
-                  </textPath>
-                </text>
-              </g>
-              <circle cx="190" cy="190" r="112" fill="none" stroke="#151514" strokeOpacity="0.26" />
-              <text x="190" y="194" textAnchor="middle" className="cta-zero">
-                0
-              </text>
-              <text x="190" y="221" textAnchor="middle" className="cta-zero-label">
-                INVENTED SPECS
-              </text>
-              <text x="190" y="237" textAnchor="middle" className="cta-zero-label">
-                TOLERATED
-              </text>
-            </svg>
           </div>
         </div>
       </div>

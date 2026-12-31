@@ -8,6 +8,7 @@ const links = [
   { label: 'Workbench', to: '/workbench' },
   { label: 'Pricing', to: '/pricing' },
   { label: 'FAQ', to: '/pricing#faq' },
+  { label: 'Submit', to: '/submit' },
 ];
 
 const mobileLinks = [
@@ -15,6 +16,7 @@ const mobileLinks = [
   { label: 'Pricing', to: '/pricing' },
   { label: 'FAQ', to: '/pricing#faq' },
   { label: 'Pilot', to: '/pilot' },
+  { label: 'Submit', to: '/submit' },
 ];
 
 type Dir = 'ltr' | 'rtl';
@@ -162,7 +164,7 @@ export function Nav({
               Book a 14-Day Audit
               <ArrowUpRight size={16} />
             </Link>
-            <p>50 cases · 7 criteria · EN / FR / AR</p>
+            <p>Prepared cases · 7 criteria · EN / FR / AR</p>
           </div>
         </div>
       )}

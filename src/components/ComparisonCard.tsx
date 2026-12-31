@@ -35,7 +35,7 @@ const rows = [
   {
     label: 'EN / FR / AR (RTL)',
     generic: 'English-first. Right-to-left layouts often break.',
-    faultline: '24 EN · 14 FR · 12 AR. RTL structure is checked inside CRIT-07.',
+    faultline: 'EN · FR · AR. RTL structure is checked inside CRIT-07.',
   },
 ];
 

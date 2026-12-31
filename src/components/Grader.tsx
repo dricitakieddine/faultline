@@ -230,6 +230,9 @@ function Report({ result }: { result: EvalResult }) {
                 style={{ '--tag-color': tagMeta[tag]?.color ?? '#ee4948' } as CSSProperties}
               >
                 {tag}
+                {(tag === 'skipped_loto' || tag === 'invented_spec') && (
+                  <span className="tag-chip-badge preliminary">preliminary</span>
+                )}
               </span>
             ))}
           </div>
@@ -347,7 +350,7 @@ export function Grader() {
             <i />
           </span>
           <span className="console-title">faultline / grader</span>
-          <span className="console-url">suite · industrial-v1.0 · 50 cases</span>
+          <span className="console-url">suite · industrial-v1.0 · prepared cases</span>
           <span className="console-live">
             <i />
             Live demo

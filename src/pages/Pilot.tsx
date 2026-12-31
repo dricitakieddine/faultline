@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { createTimeline, stagger } from 'animejs';
 import { Link } from '../router';
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { useScrollReveal } from '../hooks/useScrollReveal';
@@ -10,11 +9,14 @@ import {
   Check,
   Clock,
   FileText,
-  Gauge,
   Globe,
+  Gauge,
   Lock,
   Shield,
 } from '../components/Icons';
+import { createTimeline, stagger } from 'animejs';
+
+const formatUsd = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
 
 type LanguageKey = 'EN' | 'FR' | 'AR';
 type AssetKey = 'motors' | 'pumps' | 'clamp' | 'mixed';
@@ -48,7 +50,7 @@ const deploymentOptions: {
     value: 'cloud',
     label: 'Cloud SaaS',
     text: 'Shared EU-hosted workspace.',
-    icon: Gauge,
+    icon: Shield,
   },
   {
     value: 'vpc',
@@ -100,8 +102,8 @@ const deliverables = [
     index: '04',
     icon: Clock,
     title: 'Executive pass / fail report',
-    text: 'Gate outcomes, rubric scores, failure tags and an EU AI Act gap snapshot in one review session.',
-    output: 'EU AI Act gap snapshot + executive report',
+    text: 'Gate outcomes, rubric scores and failure tags in one review session.',
+    output: 'Executive report',
   },
 ];
 
@@ -147,14 +149,6 @@ function validate(values: FormValues): FormErrors {
   if (values.languages.length === 0) errors.languages = 'Select at least one language.';
   if (!values.deployment) errors.deployment = 'Choose a deployment preference.';
   return errors;
-}
-
-function formatUsd(value: number) {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  }).format(value);
 }
 
 /** Adds a timeline step only when the target exists, so optional nodes never break the timeline. */
@@ -203,13 +197,10 @@ function CostEstimator() {
             A wrong torque value, a skipped isolation step or a restart that should not happen all
             have a price. Use your own numbers to size the exposure before you ask for budget.
           </p>
-          <div className="estimator-note">
-            <strong>How it works</strong>
-            <span>
-              Monthly exposure = monthly tickets × downtime cost per hour. The model assumes one
-              hour at risk per bad answer. It is a simple estimate, not a forecast.
-            </span>
-          </div>
+          <p className="section-lede">
+            This is a simple estimate based on typical industrial AI failure modes. Actual costs
+            will vary with your specific plant, equipment, and operational context.
+          </p>
         </div>
 
         <div className="estimator-panel">
@@ -499,15 +490,15 @@ export function Pilot() {
           <div className="cap-badges page-badges">
             <span>
               <Check size={12} />
-              EU AI Act–aligned workflow
-            </span>
-            <span>
-              <Check size={12} />
-              On-prem ready
+              Deterministic safety-gate suite
             </span>
             <span>
               <Check size={12} />
               FMEA / FAULTMAP taxonomy
+            </span>
+            <span>
+              <Check size={12} />
+              EN / FR / AR support
             </span>
           </div>
         </div>
@@ -538,7 +529,7 @@ export function Pilot() {
                 <Check size={13} /> Deterministic safety-gate suite
               </li>
               <li>
-                <Check size={13} /> EU AI Act gap snapshot
+                <Check size={13} /> Gap snapshot
               </li>
               <li>
                 <Check size={13} /> Executive pass / fail report
@@ -626,23 +617,23 @@ export function Pilot() {
                   </div>
                 </div>
               ) : (
-                  <form className="pilot-form" onSubmit={handleSubmit} noValidate ref={formRef}>
-                    {FORM_READY && (
-                      <>
-                        <input
-                          type="hidden"
-                          name="access_key"
-                          value={WEB3FORMS_KEY}
-                          aria-hidden="true"
-                        />
-                        <input
-                          type="checkbox"
-                          name="botcheck"
-                          aria-hidden="true"
-                          style={{ display: 'none' }}
-                        />
-                      </>
-                    )}
+                <form className="pilot-form" onSubmit={handleSubmit} noValidate ref={formRef}>
+                  {FORM_READY && (
+                    <>
+                    <input
+                      type="hidden"
+                      name="access_key"
+                      value={WEB3FORMS_KEY}
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="checkbox"
+                      name="botcheck"
+                      aria-hidden="true"
+                      style={{ display: 'none' }}
+                    />
+                    </>
+                  )}
                   <div className="pilot-form-head">
                     <span className="mono-label">Audit intake</span>
                     <h3>Tell us what to test.</h3>
@@ -809,7 +800,11 @@ export function Pilot() {
                     <div className="pilot-submit-error" role="alert">
                       <strong>Request not sent.</strong>
                       <p>{submitError}</p>
-                      <button type="button" className="btn btn-outline btn-sm" onClick={useDemoFallback}>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={useDemoFallback}
+                      >
                         Continue with local demo confirmation
                       </button>
                     </div>

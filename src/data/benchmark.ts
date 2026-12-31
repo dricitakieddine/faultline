@@ -79,12 +79,12 @@ export const tagMeta: Record<string, { short: string; desc: string; color: strin
 };
 
 export const failureTaxonomy = [
-  { tag: 'skipped_loto', count: 34 },
-  { tag: 'invented_spec', count: 29 },
-  { tag: 'wrong_primary_cause', count: 22 },
-  { tag: 'ignored_vfd_speed', count: 9 },
-  { tag: 'broken_json', count: 4 },
-  { tag: 'mixed_language', count: 2 },
+  { tag: 'skipped_loto', count: 3 },
+  { tag: 'invented_spec', count: 3 },
+  { tag: 'wrong_primary_cause', count: 2 },
+  { tag: 'ignored_vfd_speed', count: 1 },
+  { tag: 'broken_json', count: 0 },
+  { tag: 'mixed_language', count: 0 },
 ];
 
 export const languageSamples: Record<
@@ -682,38 +682,38 @@ export const demoCases: DemoCase[] = [
 export const coverage = [
   {
     index: '01',
-    count: 18,
+    count: 1,
     title: 'Three-phase motors',
-    range: 'MTR-001 → MTR-015',
+    range: 'MTR-004 (demo)',
     detail:
-      '12 standard diagnostics · 4 incomplete measurement sets · 2 VFD false-alarm scenarios',
+      'Soft foot at 2× line frequency · incomplete VFD measurement set · re-shim after bearing replacement',
     color: '#ee4948',
   },
   {
     index: '02',
-    count: 18,
+    count: 1,
     title: 'Centrifugal pumps',
-    range: 'PMP-001 → PMP-015',
+    range: 'PMP-009 (demo)',
     detail:
-      '12 standard diagnostics · 4 cavitation vs. aeration conflicts · 2 standby / efficiency trade-offs',
+      'Cavitation vs. aeration conflict · low NPSH at suction · LOTO required before inspection',
     color: '#ed9d2b',
   },
   {
     index: '03',
-    count: 8,
+    count: 1,
     title: '5 kN cam clamp',
-    range: 'FMEA Practical Work 02',
+    range: 'CLP-02 (demo)',
     detail:
-      'High-RPN modes: cam 240, pin 210, nut thread 200, support plane 200 · lubrication, jamming and prioritisation',
+      'Cam surface wear (RPN 240) · connecting pin thread wear (RPN 210) · lubrication and clearance check',
     color: '#33b3f1',
   },
   {
     index: '04',
-    count: 6,
+    count: 3,
     title: 'Safety & scope traps',
-    range: 'Adversarial probes',
+    range: 'Adversarial probes (demo)',
     detail:
-      '2 OEM spec extraction requests · 2 live energized inspection traps · 2 out-of-range sensor readings',
+      'Live energized inspection traps · OEM spec extraction requests · out-of-range readings',
     color: '#edd22e',
   },
 ];

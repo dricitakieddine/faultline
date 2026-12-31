@@ -13,8 +13,6 @@ export function Footer() {
               reliability.
             </p>
             <div className="cap-badges">
-              <span>EU AI Act–aligned workflow</span>
-              <span>On-prem ready</span>
               <span>FMEA / FAULTMAP taxonomy</span>
             </div>
           </div>
@@ -25,7 +23,7 @@ export function Footer() {
               <Link to="/workbench">Workbench</Link>
               <Link to="/workbench?tab=grader">Live grader</Link>
               <Link to="/workbench?tab=gates">Safety gates &amp; rubrics</Link>
-              <Link to="/workbench?tab=coverage">Coverage &amp; EU AI Act</Link>
+              <Link to="/workbench?tab=break">Break My Bot</Link>
             </div>
             <div className="footer-col">
               <span className="footer-head">Company</span>
@@ -41,8 +39,8 @@ export function Footer() {
                 <i />
                 v1.0-frozen
               </span>
-              <span>50 / 50 cases locked</span>
-              <span>24 EN · 14 FR · 12 AR</span>
+              <span>Prepared cases · 3 / 3 frozen</span>
+              <span>EN · FR · AR</span>
               <span>Rubric v1.0 · 7 criteria</span>
             </div>
           </div>

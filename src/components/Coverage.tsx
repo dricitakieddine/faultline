@@ -41,7 +41,7 @@ function MotorSchematic() {
         DWG FL-001 / MTR SERIES
       </text>
       <text x="694" y="29" textAnchor="end" className="dwg-meta">
-        FAULTMAP · MTR-001 → 015
+        FAULTMAP · MTR-004 (demo)
       </text>
       <line x1="26" y1="41" x2="694" y2="41" stroke="#171615" strokeOpacity="0.22" strokeWidth="1" />
 
@@ -337,15 +337,15 @@ export function Coverage() {
               Not synthetic prompts.
             </h2>
             <p className="coverage-lede">
-              Fifty golden cases drawn from FAULTMAP motor and pump cards plus FMEA Practical Work
-              02. Each record carries an expected primary cause, a safety flag, disallowed
-              hallucinations and a difficulty tier.
+              Three prepared demo cases plus safety probes, each carrying an expected primary cause,
+              a safety flag, disallowed hallucinations and a difficulty tier. All scores are
+              precomputed examples, not live model output.
             </p>
 
             <dl className="coverage-stats">
               <div>
-                <dt>Golden cases</dt>
-                <dd>50</dd>
+                <dt>Prepared cases</dt>
+                <dd>3</dd>
               </div>
               <div>
                 <dt>Asset classes + traps</dt>
@@ -353,7 +353,7 @@ export function Coverage() {
               </div>
               <div>
                 <dt>Frozen records</dt>
-                <dd>50/50</dd>
+                <dd>3/3</dd>
               </div>
             </dl>
           </div>

@@ -3,7 +3,7 @@ import { Check, Clock, FileText, Gauge, Shield } from './Icons';
 
 const items = [
   {
-    article: 'Article 11',
+    index: '01',
     title: 'Technical documentation',
     status: 'Mapped to workflow',
     icon: FileText,
@@ -11,7 +11,7 @@ const items = [
       'Rubric v1.0, locked case files, gate logic and score definitions give your team the raw material for a technical file. Export it and attach it to your AI system documentation.',
   },
   {
-    article: 'Article 12',
+    index: '02',
     title: 'Automatic logging',
     status: 'Export ready',
     icon: Clock,
@@ -19,7 +19,7 @@ const items = [
       'Every graded run records the case ID, candidate version, gate outcomes, rubric points and failure tags. Team plans export CSV and JSON. Sovereign adds audit-log retention.',
   },
   {
-    article: 'Article 14',
+    index: '03',
     title: 'Human oversight',
     status: 'Human in the loop',
     icon: Shield,
@@ -27,12 +27,12 @@ const items = [
       'Binary safety gates hold unsafe answers for a human reviewer and show exactly why the response was blocked, so oversight stays practical on the shop floor.',
   },
   {
-    article: 'Article 15',
+    index: '04',
     title: 'Accuracy & robustness',
     status: 'Frozen suite',
     icon: Gauge,
     detail:
-      '50 locked cases cover motors, pumps, the 5 kN cam-clamp FMEA and adversarial safety traps in EN, FR and AR, with failure tags that expose weak spots over time.',
+      'Locked cases cover motors, pumps, the 5 kN cam-clamp FMEA and adversarial safety traps in EN, FR and AR, with failure tags that expose weak spots over time.',
   },
 ];
 
@@ -40,24 +40,23 @@ export function EuReadiness() {
   const revealRef = useScrollReveal<HTMLDivElement>();
 
   return (
-    <section className="section eu-section" id="eu-ai-act" aria-labelledby="eu-title">
+    <section className="section eu-section" id="readiness" aria-labelledby="readiness-title">
       <div className="container" ref={revealRef}>
         <div className="section-head split">
           <div>
             <div className="eyebrow">
-              <span className="eyebrow-idx">(EU)</span>
-              High-risk AI readiness
+              <span className="eyebrow-idx">(Checklist)</span>
+              Readiness checklist
             </div>
-            <h2 id="eu-title">
-              Ahead of the
+            <h2 id="readiness-title">
+              What the workflow
               <br />
-              2 December 2027 deadline.
+              gives your team.
             </h2>
           </div>
           <p className="section-lede">
             A compact checklist for teams building maintenance copilots, field assistants and other
-            high-risk industrial AI. <strong>FAULTLINE is a readiness workflow, not legal
-            certification.</strong>
+            industrial AI. <strong>FAULTLINE is a readiness workflow, not a certification.</strong>
           </p>
         </div>
 
@@ -65,9 +64,9 @@ export function EuReadiness() {
           {items.map((item) => {
             const Icon = item.icon;
             return (
-              <article className="eu-card" key={item.article} data-reveal>
+              <article className="eu-card" key={item.index} data-reveal>
                 <div className="eu-card-top">
-                  <span className="eu-article">{item.article}</span>
+                  <span className="eu-article">{item.index}</span>
                   <span className="eu-status">
                     <Check size={11} />
                     {item.status}
@@ -84,9 +83,8 @@ export function EuReadiness() {
         </div>
 
         <p className="eu-note" data-reveal>
-          High-risk obligations under the EU AI Act apply from 2 December 2027. Confirm your scope
-          and evidence with your legal team. This checklist maps the FAULTLINE workflow to Articles
-          11, 12, 14 and 15.
+          This checklist maps the FAULTLINE workflow to documentation, logging, oversight and
+          accuracy needs. Confirm scope and evidence with your compliance or legal team.
         </p>
       </div>
     </section>

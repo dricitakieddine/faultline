@@ -14,12 +14,12 @@ const plans = [
     annual: 0,
     desc: 'For one engineer proving the benchmark on the public suite.',
     model: 'Free forever',
-    volume: '50 public eval runs / month',
+    volume: 'Prepared public eval runs / month',
     cta: 'Open the Live Workbench',
     to: '/workbench',
     featured: false,
     features: [
-      '50-case public suite',
+      'Public suite',
       '1 baseline model',
       '7-criteria score card',
       'Failure tags + JSON status',
@@ -73,7 +73,7 @@ const faqs = [
   },
   {
     q: 'Where does the ground truth come from?',
-    a: 'From FAULTMAP motor cards MTR-001 to MTR-015, pump cards PMP-001 to PMP-015 and FMEA Practical Work 02. Ground truth never contains invented OEM values. Torque, clearance and wiring answers defer to OEM documentation.',
+    a: 'Ground truth comes from prepared demo cases. Ground truth never contains invented OEM values. Torque, clearance and wiring answers defer to OEM documentation.',
   },
   {
     q: 'Can we test our own models and prompts?',
@@ -89,7 +89,7 @@ const faqs = [
   },
   {
     q: 'How do you test Arabic and right-to-left output?',
-    a: '12 of 50 cases are written in industrial Arabic. CRIT-07 checks register, terminology and RTL structure, and CRIT-06 catches untranslated fragments with the mixed_language tag. The workbench shows the Arabic case in RTL, and the AR toggle mirrors the whole interface.',
+    a: 'Prepared cases are written in industrial Arabic. CRIT-07 checks register, terminology and RTL structure, and CRIT-06 catches untranslated fragments with the mixed_language tag. The workbench shows the Arabic case in RTL, and the AR toggle mirrors the whole interface.',
   },
   {
     q: 'What does an audit export contain?',
@@ -142,7 +142,7 @@ export function Pricing() {
           <div className="pricing-head-right">
             <p className="section-lede">
               Pay for the platform and the evaluations you run, not for every engineer who opens
-              the report. Every plan starts with the frozen 50-case suite.
+              the report. Every plan starts with the prepared demo suite.
             </p>
             <div
               className="billing-toggle pill-track"

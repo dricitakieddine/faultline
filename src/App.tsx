@@ -7,6 +7,8 @@ import { Home } from './pages/Home';
 import { Workbench } from './pages/Workbench';
 import { PricingPage } from './pages/PricingPage';
 import { Pilot } from './pages/Pilot';
+import { Submit } from './pages/Submit';
+import { Auth } from './pages/Auth';
 import { Docs } from './pages/Docs';
 import { Privacy } from './pages/Privacy';
 import { NotFound } from './pages/NotFound';
@@ -18,6 +20,8 @@ const pageTitles: Record<string, string> = {
   '/workbench': 'Interactive Workbench — FAULTLINE',
   '/pricing': 'Pricing & deployment — FAULTLINE',
   '/pilot': 'Book a 14-day safety audit — FAULTLINE',
+  '/submit': 'Submit answers — FAULTLINE',
+  '/auth': 'Sign in — FAULTLINE',
   '/docs': 'Documentation — FAULTLINE',
   '/privacy': 'Privacy — FAULTLINE',
 };
@@ -87,6 +91,8 @@ function Shell() {
   else if (pathname === '/workbench') page = <Workbench />;
   else if (pathname === '/pricing') page = <PricingPage />;
   else if (pathname === '/pilot') page = <Pilot />;
+  else if (pathname === '/submit') page = <Submit />;
+  else if (pathname === '/auth') page = <Auth />;
   else if (pathname === '/docs') page = <Docs />;
   else if (pathname === '/privacy') page = <Privacy />;
   else page = <NotFound />;
