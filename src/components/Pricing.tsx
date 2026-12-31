@@ -2,66 +2,23 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { animate } from 'animejs';
 import { Link } from '../router';
 import { ArrowUpRight, Check } from './Icons';
-import { AnimatedNumber } from './AnimatedNumber';
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import { useSlidingPill } from '../hooks/useSlidingPill';
 import { prefersReducedMotion } from '../lib/motion';
 
 const plans = [
   {
-    name: 'Sandbox',
-    monthly: 0,
-    annual: 0,
-    desc: 'For one engineer proving the benchmark on the public suite.',
-    model: 'Free forever',
-    volume: 'Prepared public eval runs / month',
-    cta: 'Open the Live Workbench',
-    to: '/workbench',
-    featured: false,
-    features: [
-      'Public suite',
-      '1 baseline model',
-      '7-criteria score card',
-      'Failure tags + JSON status',
-      'Sample audit report export',
-    ],
-  },
-  {
-    name: 'Team',
-    monthly: 390,
-    annual: 312,
-    desc: 'For product teams certifying an AI copilot or maintenance assistant.',
-    model: 'Flat base + eval volume',
-    volume: 'Includes 500 eval runs / month · extra runs $0.60',
+    name: '14-Day Safety Audit',
+    desc: 'Fixed-scope engagement: custom failure dataset from your plant assets, deterministic safety-gate suite, and a pass / fail report.',
+    model: 'Price on request',
+    volume: '',
     cta: 'Book a 14-day audit',
     to: '/pilot',
     featured: true,
     features: [
-      'Flat base · unlimited seats',
-      '3 models side by side',
-      'Private suites + custom cases',
-      'Failure atlas + prompt delta',
-      'FR / AR authoring review',
-      'CSV + JSON audit exports (Planned)',
-    ],
-  },
-  {
-    name: 'Industrial / Sovereign',
-    monthly: 1490,
-    annual: 1192,
-    desc: 'For plants and regulated teams that need their own infrastructure and residency.',
-    model: 'Flat base + eval volume · custom SLA',
-    volume: 'Includes 2,000 eval runs / month · volume quote',
-    cta: 'Scope a sovereign pilot',
-    to: '/pilot',
-    featured: false,
-    features: [
-      'Cloud SaaS, private VPC or air-gapped container (Planned)',
-      'EU / MENA data residency (Planned)',
-      'Custom asset families + FMEA imports',
-      'Evaluator calibration workshop',
-      'SSO + audit-log exports (Planned)',
-      'Custom SLA + priority support',
+      'Custom failure dataset from your assets',
+      'Deterministic safety-gate suite (GATE-01 LOTO, GATE-02 OEM)',
+      'EN / FR / AR with RTL',
+      'Executive pass / fail report',
     ],
   },
 ];
@@ -77,7 +34,7 @@ const faqs = [
   },
   {
     q: 'Can we test our own models and prompts?',
-    a: 'Yes. Pasted JSON responses work in any plan (pasted-output plans are planned). Team adds up to three models side by side and a before-and-after prompt delta on the cases that failed.',
+    a: 'Yes. Pasted JSON responses work with the 14-day safety audit. Custom case expansion is discussed during the pilot.',
   },
   {
     q: 'Does the grader fix the model for us?',
@@ -85,7 +42,7 @@ const faqs = [
   },
   {
     q: 'How does data sovereignty work?',
-    a: 'Team runs as a cloud workspace or inside your private VPC. Industrial / Sovereign (planned) runs on-prem or as an air-gapped container, with EU or MENA data residency (planned). Your data is not sent to a third-party model. The public demo on this site runs entirely in your browser.',
+    a: 'The evaluation logic runs in your browser during the demo. For the 14-day pilot, deployment options are discussed during scoping. Your data is not sent to a third-party model.',
   },
   {
     q: 'How do you test Arabic and right-to-left output?',
@@ -93,36 +50,12 @@ const faqs = [
   },
   {
     q: 'What does an audit export contain?',
-    a: 'Every graded run records the case ID, candidate version, gate outcomes, rubric points, failure tags, JSON validity and a timestamp. CSV and JSON exports (planned). Sovereign adds audit-log retention (planned). The sample audit report on the workbench shows the structure.',
-  },
-  {
-    q: 'Why hybrid pricing instead of per-seat pricing?',
-    a: 'A flat platform base plus evaluation volume matches how plants buy software: a few engineers build the suite, many technicians benefit from safer answers. Seats are unlimited on Team and Industrial / Sovereign, so adoption is not taxed.',
+    a: 'Every graded run records the case ID, candidate version, gate outcomes, rubric points, failure tags, JSON validity and a timestamp. CSV and JSON exports are discussed during the pilot.',
   },
 ];
 
-const formatAmount = (value: number) => Math.round(value).toLocaleString('en-US');
-
 export function Pricing() {
-  const [annual, setAnnual] = useState(false);
   const revealRef = useScrollReveal<HTMLDivElement>({ y: 56, staggerStep: 100 });
-  const {
-    containerRef: billingRef,
-    pillRef: billingPillRef,
-  } = useSlidingPill<HTMLDivElement>(`billing-${annual}`);
-
-  const tiltCard = (e: { currentTarget: HTMLElement; clientX: number; clientY: number }) => {
-    const card = e.currentTarget;
-    if (prefersReducedMotion()) return;
-    const rect = card.getBoundingClientRect();
-    const px = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const py = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    card.style.transform = `perspective(800px) rotateY(${px * 6}deg) rotateX(${-py * 6}deg) scale(1.02)`;
-  };
-  const untiltCard = (e: { currentTarget: HTMLElement }) => {
-    const card = e.currentTarget;
-    card.style.transform = '';
-  };
 
   return (
     <section id="pricing" className="section pricing-section" ref={revealRef}>
@@ -131,120 +64,59 @@ export function Pricing() {
           <div>
             <div className="eyebrow">
               <span className="eyebrow-idx">(02)</span>
-              Hybrid pricing
+              Pricing
             </div>
             <h2>
-              Flat base. Eval volume.
+              14-day safety audit.
               <br />
-              No seat tax.
+              Price on request.
             </h2>
           </div>
           <div className="pricing-head-right">
             <p className="section-lede">
-              Pay for the platform and the evaluations you run, not for every engineer who opens
-              the report. Every plan starts with the prepared demo suite.
+              Fixed-scope engagement: custom failure dataset from your plant assets, deterministic
+              safety-gate suite, and a pass / fail report. Contact us for a quote.
             </p>
-            <div
-              className="billing-toggle pill-track"
-              role="group"
-              aria-label="Billing period"
-              ref={billingRef}
-            >
-              <span className="toggle-pill" ref={billingPillRef} aria-hidden="true" />
-              <button
-                type="button"
-                className={!annual ? 'is-active' : ''}
-                aria-pressed={!annual}
-                data-pill-active={!annual ? 'true' : 'false'}
-                onClick={() => setAnnual(false)}
-              >
-                Monthly
-              </button>
-              <button
-                type="button"
-                className={annual ? 'is-active' : ''}
-                aria-pressed={annual}
-                data-pill-active={annual ? 'true' : 'false'}
-                onClick={() => setAnnual(true)}
-              >
-                Annual
-                <span>−20%</span>
-              </button>
-            </div>
           </div>
         </div>
 
         <div className="pricing-grid">
-          {plans.map((plan) => {
-            const amount = annual ? plan.annual : plan.monthly;
-            return (
-              <article
-                key={plan.name}
-                className={`price-card ${plan.featured ? 'is-featured' : ''}`}
-                data-reveal
-                onPointerMove={tiltCard}
-                onPointerLeave={untiltCard}
+          {plans.map((plan) => (
+            <article
+              key={plan.name}
+              className={`price-card ${plan.featured ? 'is-featured' : ''}`}
+              data-reveal
+            >
+              <div className="price-top">
+                <span className="plan-name">{plan.name}</span>
+                {plan.featured && <span className="plan-badge">Price on request</span>}
+              </div>
+              <p className="plan-desc">{plan.desc}</p>
+              <div className="price-model">
+                <span>{plan.model}</span>
+                <small>{plan.volume}</small>
+              </div>
+              <Link
+                to={plan.to}
+                className={`btn btn-block ${plan.featured ? 'btn-dark' : 'btn-outline'}`}
               >
-                <div className="price-top">
-                  <span className="plan-name">{plan.name}</span>
-                  {plan.featured && <span className="plan-badge">Most popular</span>}
-                </div>
-                <p className="plan-desc">{plan.desc}</p>
-
-                <div className="price-line">
-                  {plan.monthly > 0 && <span className="price-from">from</span>}
-                  <span className="price-currency">$</span>
-                  <span className="price-amount">
-                    <AnimatedNumber
-                      value={amount}
-                      format={formatAmount}
-                      duration={720}
-                      ease="out(5)"
-                    />
-                  </span>
-                  <span className="price-per">/mo</span>
-                </div>
-                <p className="price-note">
-                  {plan.monthly === 0
-                    ? 'Free forever · no card required'
-                    : annual
-                      ? 'Per month, billed annually · save 20%'
-                      : 'Per month, billed monthly · cancel anytime'}
-                </p>
-                <div className="price-model">
-                  <span>{plan.model}</span>
-                  <small>{plan.volume}</small>
-                </div>
-
-                <Link
-                  to={plan.to}
-                  className={`btn btn-block ${plan.featured ? 'btn-dark' : 'btn-outline'}`}
-                >
-                  {plan.cta}
-                  <ArrowUpRight size={15} />
-                </Link>
-
-                <div className="price-divider" />
-                <ul className="plan-features">
-                  {plan.features.map((feature) => (
-                    <li key={feature}>
-                      <span className="feature-check">
-                        <Check size={12} />
-                      </span>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            );
-          })}
+                {plan.cta}
+                <ArrowUpRight size={15} />
+              </Link>
+              <div className="price-divider" />
+              <ul className="plan-features">
+                {plan.features.map((feature) => (
+                  <li key={feature}>
+                    <span className="feature-check">
+                      <Check size={12} />
+                    </span>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </div>
-
-        <p className="pricing-footnote">
-          Prices in USD. Eval volume is counted in graded candidate responses. Need a custom asset
-          family, air-gapped container or EU / MENA residency? That is the Industrial / Sovereign
-          plan. All plans start with a 14-day safety audit scoped to your assets.
-        </p>
       </div>
     </section>
   );
