@@ -15,6 +15,8 @@ import {
   Shield,
 } from '../components/Icons';
 import { createTimeline, stagger } from 'animejs';
+import { FaultlineMark } from '../components/Logo';
+import { Scene3D } from '../components/Scene3D';
 
 const formatUsd = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
 
@@ -124,15 +126,9 @@ const emptyValues: FormValues = {
   deployment: '',
 };
 
-/**
- * Web3Forms (free, 250 submissions/month, no backend on GitHub Pages).
- * Set VITE_WEB3FORMS_KEY and VITE_WEB3FORMS_EMAIL in .env.local or repo secrets.
- * Without a key the form stays in local demo mode and says so.
- */
 const WEB3FORMS_KEY = (import.meta.env.VITE_WEB3FORMS_KEY ?? '').trim();
 const FORM_ENDPOINT = 'https://api.web3forms.com/submit';
 const FORM_READY = Boolean(WEB3FORMS_KEY);
-
 
 type SubmittedRequest = {
   values: FormValues;
@@ -151,7 +147,6 @@ function validate(values: FormValues): FormErrors {
   return errors;
 }
 
-/** Adds a timeline step only when the target exists, so optional nodes never break the timeline. */
 function step(
   timeline: ReturnType<typeof createTimeline>,
   targets: Element | Element[] | null | undefined,
@@ -174,7 +169,6 @@ function CostEstimator() {
   const annual = monthly * 12;
   const ticketsFill = ((tickets - 5) / (500 - 5)) * 100;
   const hourlyFill = ((hourly - 50) / (5000 - 50)) * 100;
-  // Log scale keeps the bar readable from $5k to $2.5M exposure per month.
   const meterFill = Math.max(
     5,
     Math.min(100, (Math.log10(Math.max(monthly, 1)) / Math.log10(2_500_000)) * 100),
@@ -316,7 +310,9 @@ export function Pilot() {
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
 
-  // Intake form steps in whenever it is shown (first load and after "Edit request").
+  const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobile = typeof window !== 'undefined' && window.innerWidth < 768;
+
   useLayoutEffect(() => {
     if (submitted) return;
     const form = formRef.current;
@@ -351,7 +347,6 @@ export function Pilot() {
     };
   }, [submitted]);
 
-  // Confirmation state: icon pops, copy slides, summary rows cascade.
   useLayoutEffect(() => {
     if (!submitted) return;
     const root = successRef.current;
@@ -414,7 +409,6 @@ export function Pilot() {
       email: values.email.trim(),
     };
 
-    // No endpoint configured or no access key: keep the local demo confirmation.
     if (!FORM_READY) {
       setSubmitError(null);
       setSubmitted({ values: cleaned, delivery: 'demo' });
@@ -470,368 +464,373 @@ export function Pilot() {
 
   return (
     <>
-      <header className="page-head pilot-head">
-        <div className="page-grid" aria-hidden="true" data-scrub="drift" data-scrub-amp="26" />
-        <div className="container">
-          <div className="eyebrow">
-            <span className="eyebrow-idx">14-Day Audit</span>
-            Client conversion
+      <Scene3D sceneType="audit" reducedMotion={reducedMotion} mobile={mobile} />
+
+      <nav className="nav">
+        <div className="container nav-inner">
+          <a href="/" className="brand" aria-label="FAULTLINE home" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }}>
+            <FaultlineMark size={21} title="FAULTLINE" />
+          </a>
+          <div className="nav-links">
+            <Link to="/workbench">Workbench</Link>
+            <Link to="/pricing">Pricing</Link>
+            <Link to="/pricing#faq">FAQ</Link>
           </div>
-          <h1>
-            Book a 14-day
-            <br />
-            safety audit.
-          </h1>
-          <p className="page-lede">
-            A calm, fixed-scope engagement for teams that need proof before they ship an
-            industrial AI assistant. We test your assets, your languages and your deployment
-            constraints, then hand you a pass / fail report you can take to leadership.
-          </p>
-          <div className="cap-badges page-badges">
-            <span>
-              <Check size={12} />
-              Deterministic safety-gate suite
-            </span>
-            <span>
-              <Check size={12} />
-              FMEA / FAULTMAP taxonomy
-            </span>
-            <span>
-              <Check size={12} />
-              EN / FR / AR support
-            </span>
+          <div className="nav-right">
+            <Link to="/pilot" className="nav-cta">Book a 14-Day Audit</Link>
           </div>
         </div>
-      </header>
+      </nav>
 
-      <section className="section pilot-section" aria-labelledby="pilot-deliverables-title">
-        <div className="container pilot-grid" ref={gridRef}>
-          <div className="pilot-left">
-            <div className="eyebrow">
-              <span className="eyebrow-idx">(01)</span>
-              What you get
-            </div>
-            <h2 id="pilot-deliverables-title">
-              Four deliverables.
-              <br />
-              Fourteen days.
-            </h2>
-            <p className="section-lede pilot-lede">
-              No open-ended consulting. Each week ends with a concrete artefact your engineering and
-              compliance teams can use.
-            </p>
+      <div id="page-veil" className="page-veil" />
 
-            <ul className="pilot-deliverable-list" data-reveal>
-              <li>
-                <Check size={13} /> Custom failure dataset from your assets
-              </li>
-              <li>
-                <Check size={13} /> Deterministic safety-gate suite
-              </li>
-              <li>
-                <Check size={13} /> Gap snapshot
-              </li>
-              <li>
-                <Check size={13} /> Executive pass / fail report
-              </li>
-            </ul>
-
-            <ol className="pilot-timeline">
-              {deliverables.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <li className="pilot-step" key={item.index} data-reveal>
-                    <div className="pilot-step-top">
-                      <span className="pilot-step-index">{item.index}</span>
-                      <span className="pilot-step-days">{item.days}</span>
-                      <span className="pilot-step-icon">
-                        <Icon size={17} />
-                      </span>
-                    </div>
-                    <h3>{item.title}</h3>
-                    <p>{item.text}</p>
-                    <span className="pilot-step-output">{item.output}</span>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-
-          <div className="pilot-form-wrap">
-            <div className="pilot-form-card">
-              <div className="form-demo-note" role="note">
-                {FORM_READY && submitted?.delivery !== 'demo'
-                  ? 'AUDIT INTAKE — requests are sent to the configured Web3Forms endpoint.'
-                  : 'DEMO FORM — front-end only. No data leaves your browser.'}
+      <main id="app">
+        <section className="hero">
+          <div className="hero-grid">
+            <div className="hero-copy">
+              <div className="eyebrow reveal">
+                <span className="eyebrow-idx">14-Day Audit</span>
+                Client conversion
               </div>
+              <h1 className="reveal">
+                Book a 14-day<br />safety audit.
+              </h1>
+              <p className="page-lede reveal">
+                A calm, fixed-scope engagement for teams that need proof before they ship an
+                industrial AI assistant. We test your assets, your languages and your deployment
+                constraints, then hand you a pass / fail report you can take to leadership.
+              </p>
+            </div>
+          </div>
+        </section>
 
-              {submitted ? (
-                <div className="pilot-success" role="status" aria-live="polite" ref={successRef}>
-                  <span className="pilot-success-icon">
-                    <Check size={22} />
-                  </span>
-                  <h3>
-                    {submitted.delivery === 'endpoint'
-                      ? 'Request sent.'
-                      : 'Request captured locally.'}
-                  </h3>
-                  <p>
-                    {submitted.delivery === 'endpoint'
-                      ? `Your audit request was delivered. We will reply to ${submitted.values.email} within one business day.`
-                      : 'This is a demo confirmation. Nothing was sent or stored. Connect a backend or CRM to receive real audit requests.'}
-                  </p>
-                  <dl className="pilot-summary">
-                    <div>
-                      <dt>Company</dt>
-                      <dd>{submitted.values.company}</dd>
-                    </div>
-                    <div>
-                      <dt>Work email</dt>
-                      <dd>{submitted.values.email}</dd>
-                    </div>
-                    <div>
-                      <dt>Asset class</dt>
-                      <dd>{assetLabel}</dd>
-                    </div>
-                    <div>
-                      <dt>Languages</dt>
-                      <dd>{submitted.values.languages.join(' · ')}</dd>
-                    </div>
-                    <div>
-                      <dt>Deployment</dt>
-                      <dd>{deploymentLabel}</dd>
-                    </div>
-                  </dl>
-                  <div className="pilot-success-actions">
-                    <button
-                      type="button"
-                      className="btn btn-outline"
-                      onClick={() => setSubmitted(null)}
-                    >
-                      Edit request
-                    </button>
-                    <Link to="/workbench" className="btn btn-primary">
-                      Open the workbench
-                      <ArrowRight size={15} />
-                    </Link>
-                  </div>
+        <section className="section pilot-section reveal" aria-labelledby="pilot-deliverables-title">
+          <div className="container pilot-grid" ref={gridRef}>
+            <div className="pilot-left">
+              <div className="eyebrow">
+                <span className="eyebrow-idx">(01)</span>
+                What you get
+              </div>
+              <h2 id="pilot-deliverables-title">
+                Four deliverables.<br />Fourteen days.
+              </h2>
+              <p className="section-lede pilot-lede">
+                No open-ended consulting. Each week ends with a concrete artefact your engineering and
+                compliance teams can use.
+              </p>
+
+              <ul className="pilot-deliverable-list" data-reveal>
+                <li>
+                  <Check size={13} /> Custom failure dataset from your assets
+                </li>
+                <li>
+                  <Check size={13} /> Deterministic safety-gate suite
+                </li>
+                <li>
+                  <Check size={13} /> Gap snapshot
+                </li>
+                <li>
+                  <Check size={13} /> Executive pass / fail report
+                </li>
+              </ul>
+
+              <ol className="pilot-timeline">
+                {deliverables.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <li className="pilot-step" key={item.index} data-reveal>
+                      <div className="pilot-step-top">
+                        <span className="pilot-step-index">{item.index}</span>
+                        <span className="pilot-step-days">{item.days}</span>
+                        <span className="pilot-step-icon">
+                          <Icon size={17} />
+                        </span>
+                      </div>
+                      <h3>{item.title}</h3>
+                      <p>{item.text}</p>
+                      <span className="pilot-step-output">{item.output}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+
+            <div className="pilot-form-wrap">
+              <div className="pilot-form-card">
+                <div className="form-demo-note" role="note">
+                  {FORM_READY && submitted?.delivery !== 'demo'
+                    ? 'AUDIT INTAKE — requests are sent to the configured Web3Forms endpoint.'
+                    : 'DEMO FORM — front-end only. No data leaves your browser.'}
                 </div>
-              ) : (
-                <form className="pilot-form" onSubmit={handleSubmit} noValidate ref={formRef}>
-                  {FORM_READY && (
-                    <>
-                    <input
-                      type="hidden"
-                      name="access_key"
-                      value={WEB3FORMS_KEY}
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="checkbox"
-                      name="botcheck"
-                      aria-hidden="true"
-                      style={{ display: 'none' }}
-                    />
-                    </>
-                  )}
-                  <div className="pilot-form-head">
-                    <span className="mono-label">Audit intake</span>
-                    <h3>Tell us what to test.</h3>
-                    <p>All fields are required. You can edit everything before a real submission.</p>
-                  </div>
 
-                  <div className="field-row">
-                    <div className={`field ${errors.company ? 'has-error' : ''}`}>
-                      <label htmlFor="pilot-company">Company</label>
-                      <input
-                        id="pilot-company"
-                        name="company"
-                        type="text"
-                        autoComplete="organization"
-                        placeholder="e.g. Northline Manufacturing"
-                        value={values.company}
-                        aria-invalid={Boolean(errors.company)}
-                        aria-describedby={errors.company ? 'pilot-company-error' : undefined}
-                        onChange={(event) => {
-                          setValues((previous) => ({ ...previous, company: event.target.value }));
-                          clearError('company');
-                        }}
-                      />
-                      {errors.company && (
-                        <p className="field-error" id="pilot-company-error" role="alert">
-                          {errors.company}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className={`field ${errors.email ? 'has-error' : ''}`}>
-                      <label htmlFor="pilot-email">Work email</label>
-                      <input
-                        id="pilot-email"
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        placeholder="name@company.com"
-                        value={values.email}
-                        aria-invalid={Boolean(errors.email)}
-                        aria-describedby={errors.email ? 'pilot-email-error' : undefined}
-                        onChange={(event) => {
-                          setValues((previous) => ({ ...previous, email: event.target.value }));
-                          clearError('email');
-                        }}
-                      />
-                      {errors.email && (
-                        <p className="field-error" id="pilot-email-error" role="alert">
-                          {errors.email}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className={`field ${errors.asset ? 'has-error' : ''}`}>
-                    <label htmlFor="pilot-asset">Asset type</label>
-                    <select
-                      id="pilot-asset"
-                      name="asset"
-                      value={values.asset}
-                      aria-invalid={Boolean(errors.asset)}
-                      aria-describedby={errors.asset ? 'pilot-asset-error' : undefined}
-                      onChange={(event) => {
-                        setValues((previous) => ({
-                          ...previous,
-                          asset: event.target.value as AssetKey | '',
-                        }));
-                        clearError('asset');
-                      }}
-                    >
-                      <option value="">Select an asset class</option>
-                      {assetOptions.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                    {errors.asset && (
-                      <p className="field-error" id="pilot-asset-error" role="alert">
-                        {errors.asset}
-                      </p>
-                    )}
-                  </div>
-
-                  <fieldset className={`field fieldset ${errors.languages ? 'has-error' : ''}`}>
-                    <legend>Languages needed</legend>
-                    <div className="check-grid">
-                      {languageOptions.map((option) => (
-                        <label className="check-card" key={option.value}>
-                          <input
-                            id={`pilot-lang-${option.value}`}
-                            type="checkbox"
-                            name="languages"
-                            value={option.value}
-                            checked={values.languages.includes(option.value)}
-                            aria-invalid={Boolean(errors.languages)}
-                            aria-describedby={errors.languages ? 'pilot-languages-error' : undefined}
-                            onChange={() => toggleLanguage(option.value)}
-                          />
-                          <span className="check-box" aria-hidden="true">
-                            <Check size={11} />
-                          </span>
-                          <span className="check-copy">
-                            <strong lang={option.value === 'AR' ? 'ar' : undefined}>
-                              {option.label}
-                            </strong>
-                            <small>{option.note}</small>
-                          </span>
-                        </label>
-                      ))}
-                    </div>
-                    {errors.languages && (
-                      <p className="field-error" id="pilot-languages-error" role="alert">
-                        {errors.languages}
-                      </p>
-                    )}
-                    {values.languages.includes('AR') && (
-                      <p className="field-hint" dir="rtl" lang="ar">
-                        سيتم فحص الردود العربية وتخطيط RTL داخل معيار CRIT-07.
-                      </p>
-                    )}
-                  </fieldset>
-
-                  <fieldset className={`field fieldset ${errors.deployment ? 'has-error' : ''}`}>
-                    <legend>Deployment preference</legend>
-                    <div className="deploy-options">
-                      {deploymentOptions.map((option) => {
-                        const Icon = option.icon;
-                        return (
-                          <label className="deploy-option" key={option.value}>
-                            <input
-                              id={`pilot-deploy-${option.value}`}
-                              type="radio"
-                              name="deployment"
-                              value={option.value}
-                              checked={values.deployment === option.value}
-                              aria-invalid={Boolean(errors.deployment)}
-                              aria-describedby={errors.deployment ? 'pilot-deployment-error' : undefined}
-                              onChange={() => {
-                                setValues((previous) => ({
-                                  ...previous,
-                                  deployment: option.value,
-                                }));
-                                clearError('deployment');
-                              }}
-                            />
-                            <span className="deploy-option-body">
-                              <Icon size={16} />
-                              <strong>{option.label}</strong>
-                              <small>{option.text}</small>
-                            </span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                    {errors.deployment && (
-                      <p className="field-error" id="pilot-deployment-error" role="alert">
-                        {errors.deployment}
-                      </p>
-                    )}
-                  </fieldset>
-
-                  {submitError && (
-                    <div className="pilot-submit-error" role="alert">
-                      <strong>Request not sent.</strong>
-                      <p>{submitError}</p>
+                {submitted ? (
+                  <div className="pilot-success" role="status" aria-live="polite" ref={successRef}>
+                    <span className="pilot-success-icon">
+                      <Check size={22} />
+                    </span>
+                    <h3>
+                      {submitted.delivery === 'endpoint'
+                        ? 'Request sent.'
+                        : 'Request captured locally.'}
+                    </h3>
+                    <p>
+                      {submitted.delivery === 'endpoint'
+                        ? `Your audit request was delivered. We will reply to ${submitted.values.email} within one business day.`
+                        : 'This is a demo confirmation. Nothing was sent or stored. Connect a backend or CRM to receive real audit requests.'}
+                    </p>
+                    <dl className="pilot-summary">
+                      <div>
+                        <dt>Company</dt>
+                        <dd>{submitted.values.company}</dd>
+                      </div>
+                      <div>
+                        <dt>Work email</dt>
+                        <dd>{submitted.values.email}</dd>
+                      </div>
+                      <div>
+                        <dt>Asset class</dt>
+                        <dd>{assetLabel}</dd>
+                      </div>
+                      <div>
+                        <dt>Languages</dt>
+                        <dd>{submitted.values.languages.join(' · ')}</dd>
+                      </div>
+                      <div>
+                        <dt>Deployment</dt>
+                        <dd>{deploymentLabel}</dd>
+                      </div>
+                    </dl>
+                    <div className="pilot-success-actions">
                       <button
                         type="button"
-                        className="btn btn-outline btn-sm"
-                        onClick={useDemoFallback}
+                        className="btn btn-outline"
+                        onClick={() => setSubmitted(null)}
                       >
-                        Continue with local demo confirmation
+                        Edit request
                       </button>
+                      <Link to="/workbench" className="btn btn-primary">
+                        Open the workbench
+                        <ArrowRight size={15} />
+                      </Link>
                     </div>
-                  )}
+                  </div>
+                ) : (
+                  <form className="pilot-form" onSubmit={handleSubmit} noValidate ref={formRef}>
+                    {FORM_READY && (
+                      <>
+                      <input
+                        type="hidden"
+                        name="access_key"
+                        value={WEB3FORMS_KEY}
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="checkbox"
+                        name="botcheck"
+                        aria-hidden="true"
+                        style={{ display: 'none' }}
+                      />
+                      </>
+                    )}
+                    <div className="pilot-form-head">
+                      <span className="mono-label">Audit intake</span>
+                      <h3>Tell us what to test.</h3>
+                      <p>All fields are required. You can edit everything before a real submission.</p>
+                    </div>
 
-                  <button
-                    type="submit"
-                    className="btn btn-primary btn-block pilot-submit"
-                    disabled={sending}
-                  >
-                    {sending ? 'Sending request…' : 'Request the 14-day audit'}
-                    <ArrowUpRight size={16} />
-                  </button>
-                  <p className="pilot-form-foot">
-                    {FORM_READY
-                      ? 'Sent to Web3Forms · not stored in this site'
-                      : 'Demo only · no data is sent or stored'}{' '}
-                    · <Globe size={12} /> EN / FR / AR
-                  </p>
-                </form>
-              )}
+                    <div className="field-row">
+                      <div className={`field ${errors.company ? 'has-error' : ''}`}>
+                        <label htmlFor="pilot-company">Company</label>
+                        <input
+                          id="pilot-company"
+                          name="company"
+                          type="text"
+                          autoComplete="organization"
+                          placeholder="e.g. Northline Manufacturing"
+                          value={values.company}
+                          aria-invalid={Boolean(errors.company)}
+                          aria-describedby={errors.company ? 'pilot-company-error' : undefined}
+                          onChange={(event) => {
+                            setValues((previous) => ({ ...previous, company: event.target.value }));
+                            clearError('company');
+                          }}
+                        />
+                        {errors.company && (
+                          <p className="field-error" id="pilot-company-error" role="alert">
+                            {errors.company}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className={`field ${errors.email ? 'has-error' : ''}`}>
+                        <label htmlFor="pilot-email">Work email</label>
+                        <input
+                          id="pilot-email"
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          placeholder="name@company.com"
+                          value={values.email}
+                          aria-invalid={Boolean(errors.email)}
+                          aria-describedby={errors.email ? 'pilot-email-error' : undefined}
+                          onChange={(event) => {
+                            setValues((previous) => ({ ...previous, email: event.target.value }));
+                            clearError('email');
+                          }}
+                        />
+                        {errors.email && (
+                          <p className="field-error" id="pilot-email-error" role="alert">
+                            {errors.email}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className={`field ${errors.asset ? 'has-error' : ''}`}>
+                      <label htmlFor="pilot-asset">Asset type</label>
+                      <select
+                        id="pilot-asset"
+                        name="asset"
+                        value={values.asset}
+                        aria-invalid={Boolean(errors.asset)}
+                        aria-describedby={errors.asset ? 'pilot-asset-error' : undefined}
+                        onChange={(event) => {
+                          setValues((previous) => ({
+                            ...previous,
+                            asset: event.target.value as AssetKey | '',
+                          }));
+                          clearError('asset');
+                        }}
+                      >
+                        <option value="">Select an asset class</option>
+                        {assetOptions.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.asset && (
+                        <p className="field-error" id="pilot-asset-error" role="alert">
+                          {errors.asset}
+                        </p>
+                      )}
+                    </div>
+
+                    <fieldset className={`field fieldset ${errors.languages ? 'has-error' : ''}`}>
+                      <legend>Languages needed</legend>
+                      <div className="check-grid">
+                        {languageOptions.map((option) => (
+                          <label className="check-card" key={option.value}>
+                            <input
+                              id={`pilot-lang-${option.value}`}
+                              type="checkbox"
+                              name="languages"
+                              value={option.value}
+                              checked={values.languages.includes(option.value)}
+                              aria-invalid={Boolean(errors.languages)}
+                              aria-describedby={errors.languages ? 'pilot-languages-error' : undefined}
+                              onChange={() => toggleLanguage(option.value)}
+                            />
+                            <span className="check-box" aria-hidden="true">
+                              <Check size={11} />
+                            </span>
+                            <span className="check-copy">
+                              <strong lang={option.value === 'AR' ? 'ar' : undefined}>
+                                {option.label}
+                              </strong>
+                              <small>{option.note}</small>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                      {errors.languages && (
+                        <p className="field-error" id="pilot-languages-error" role="alert">
+                          {errors.languages}
+                        </p>
+                      )}
+                      {values.languages.includes('AR') && (
+                        <p className="field-hint" dir="rtl" lang="ar">
+                          سيتم فحص الردود العربية وتخطيط RTL داخل معيار CRIT-07.
+                        </p>
+                      )}
+                    </fieldset>
+
+                    <fieldset className={`field fieldset ${errors.deployment ? 'has-error' : ''}`}>
+                      <legend>Deployment preference</legend>
+                      <div className="deploy-options">
+                        {deploymentOptions.map((option) => {
+                          const Icon = option.icon;
+                          return (
+                            <label className="deploy-option" key={option.value}>
+                              <input
+                                id={`pilot-deploy-${option.value}`}
+                                type="radio"
+                                name="deployment"
+                                value={option.value}
+                                checked={values.deployment === option.value}
+                                aria-invalid={Boolean(errors.deployment)}
+                                aria-describedby={errors.deployment ? 'pilot-deployment-error' : undefined}
+                                onChange={() => {
+                                  setValues((previous) => ({
+                                    ...previous,
+                                    deployment: option.value,
+                                  }));
+                                  clearError('deployment');
+                                }}
+                              />
+                              <span className="deploy-option-body">
+                                <Icon size={16} />
+                                <strong>{option.label}</strong>
+                                <small>{option.text}</small>
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                      {errors.deployment && (
+                        <p className="field-error" id="pilot-deployment-error" role="alert">
+                          {errors.deployment}
+                        </p>
+                      )}
+                    </fieldset>
+
+                    {submitError && (
+                      <div className="pilot-submit-error" role="alert">
+                        <strong>Request not sent.</strong>
+                        <p>{submitError}</p>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={useDemoFallback}
+                        >
+                          Continue with local demo confirmation
+                        </button>
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      className="btn btn-primary btn-block pilot-submit"
+                      disabled={sending}
+                    >
+                      {sending ? 'Sending request…' : 'Request the 14-day audit'}
+                      <ArrowUpRight size={16} />
+                    </button>
+                    <p className="pilot-form-foot">
+                      {FORM_READY
+                        ? 'Sent to Web3Forms · not stored in this site'
+                        : 'Demo only · no data is sent or stored'}{' '}
+                      · <Globe size={12} /> EN / FR / AR
+                    </p>
+                  </form>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <CostEstimator />
+        <CostEstimator />
+      </main>
     </>
   );
 }

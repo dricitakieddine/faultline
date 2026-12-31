@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAULTLINE — Industrial AI Safety & Evaluation</title>
+<meta name="description" content="FAULTLINE evaluates industrial troubleshooting AI against 50 locked fault cases with deterministic safety gates. LOTO enforcement. Zero hallucinated OEM specs. EN/FR/AR. EU AI Act 2027 ready.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0A08'/%3E%3Cpath d='M16 3 L12 13 L20 19 L14 29' stroke='%23E3BA5B' stroke-width='2.6' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --obsidian:#0B0A08;
+    --surface:#121310;
+    --surface-2:#181A16;
+    --panel:rgba(18,19,16,0.78);
+    --bone:#F1EEE6;
+    --bone-dim:#B8B4A8;
+    --muted:#838077;
+    --dim:#57554F;
+    --line:rgba(241,238,230,0.11);
+    --line-strong:rgba(241,238,230,0.24);
+    --gold:#E3BA5B;
+    --gold-bright:#F5D27A;
+    --brass:#C9A046;
+    --steel-light:#D4D8DC;
+    --steel-mid:#7E858B;
+    --signal:#FF453A;
+    --blueprint:#5CA4FF;
+    --display:'Saira Condensed',sans-serif;
+    --body:'Inter',sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+    --radius:14px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:auto}
+  body{
+    background:var(--obsidian);color:var(--bone);
+    font-family:var(--body);font-size:15.5px;line-height:1.62;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  ::selection{background:var(--gold);color:var(--obsidian)}
+
+  /* Subtle grain */
+  #grain{
+    position:fixed;inset:0;z-index:999;pointer-events:none;opacity:.038;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Boot */
+  #boot{
+    position:fixed;inset:0;z-index:9999;background:var(--obsidian);
+    display:grid;place-items:center;text-align:center;
+    transition:opacity .65s ease,visibility .65s ease;
+  }
+  #boot.done{opacity:0;visibility:hidden}
+  .boot-mark{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--bone)}
+  .boot-bar{width:180px;height:1.5px;background:rgba(241,238,230,.12);margin:18px auto 12px;overflow:hidden}
+  .boot-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s ease}
+  .boot-status{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
+  /* Canvas & App */
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:pan-y}
+  #app{position:relative;z-index:2;min-height:100vh}
+  #page-veil{position:fixed;inset:0;z-index:500;background:var(--obsidian);pointer-events:none;opacity:0;transition:opacity .26s ease}
+  #page-veil.active{opacity:1;pointer-events:all}
+
+  /* Nav */
+  .nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 48px;transition:background .3s,padding .3s,border-color .3s;
+    border-bottom:1px solid transparent;
+  }
+  .nav.scrolled{
+    background:rgba(11,10,8,.84);backdrop-filter:blur(18px);
+    border-bottom-color:var(--line);padding:13px 48px;
+  }
+  .brand{display:flex;align-items:center;gap:8px}
+  .brand svg{height:21px;width:auto;display:block}
+  .nav-links{display:flex;gap:32px;font-size:13px;font-weight:500;color:var(--bone-dim)}
+  .nav-links a{transition:color .2s;position:relative;padding:4px 0}
+  .nav-links a:hover,.nav-links a.active{color:var(--bone)}
+  .nav-links a.active::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:1.5px;background:var(--gold)}
+  .nav-right{display:flex;align-items:center;gap:16px}
+  .nav-cta{
+    font-size:13px;font-weight:600;padding:9px 18px;border-radius:100px;
+    background:var(--bone);color:var(--obsidian);
+    transition:transform .2s,background .2s,color .2s;
+  }
+  .nav-cta:hover{background:var(--gold);transform:translateY(-1px)}
+  .nav-toggle{display:none;flex-direction:column;gap:5px;padding:6px}
+  .nav-toggle span{width:20px;height:1.5px;background:var(--bone);display:block;transition:transform .25s}
+
+  /* Hero */
+  .hero{
+    position:relative;min-height:100vh;min-height:100svh;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    padding:120px 48px 0;overflow:hidden;
+  }
+  .hero::before{
+    content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:
+      linear-gradient(90deg,rgba(11,10,8,.95) 0%,rgba(11,10,8,.82) 34%,rgba(11,10,8,.14) 62%,rgba(11,10,8,0) 100%),
+      linear-gradient(180deg,rgba(11,10,8,.65) 0%,rgba(11,10,8,0) 18%,rgba(11,10,8,0) 74%,rgba(11,10,8,.94) 100%);
+  }
+  .hero-grid{
+    position:relative;z-index:2;width:100%;max-width:1280px;margin:0 auto;
+    display:grid;grid-template-columns:minmax(0,1.25fr) 320px;
+    gap:48px;align-items:end;padding-bottom:56px;
+  }
+  .eyebrow{
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:'';width:18px;height:1px;background:var(--gold)}
+  .hero h1{
+    font-family:var(--display);font-weight:800;text-transform:uppercase;
+    font-size:clamp(60px,9.2vw,144px);line-height:.84;letter-spacing:-.015em;margin:0;
+  }
+  .hero h1 span{display:block}
+  .hero h1 .outline{color:transparent;-webkit-text-stroke:1.2px var(--bone)}
+  .hero h1 .gold{color:var(--gold)}
+  .hero-sub{color:var(--bone-dim);font-size:16.5px;line-height:1.7;max-width:520px;margin-top:24px}
+  .hero-sub strong{color:var(--bone);font-weight:600}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:14px;font-weight:600;padding:13px 22px;border-radius:100px;
+    transition:transform .2s,background .2s,color .2s,border-color .2s,box-shadow .2s;
+  }
+  .btn-gold{background:var(--gold);color:var(--obsidian);box-shadow:0 8px 28px rgba(227,186,91,.22)}
+  .btn-gold:hover{background:var(--gold-bright);transform:translateY(-2px)}
+  .btn-ghost{
+    border:1px solid var(--line-strong);color:var(--bone);
+    background:rgba(18,19,16,.55);backdrop-filter:blur(10px);
+  }
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+  .btn svg{transition:transform .2s}
+  .btn:hover svg{transform:translate(2px,-2px)}
+
+  /* Clean Telemetry Card */
+  .glass-card{
+    background:var(--panel);backdrop-filter:blur(18px);
+    border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+  }
+  .spec-fig{
+    font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:12px;display:flex;justify-content:space-between;
+  }
+  .spec-row{
+    display:flex;justify-content:space-between;gap:12px;padding:9px 0;
+    border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted);
+  }
+  .spec-row b{font-weight:600;color:var(--bone);font-family:var(--mono);font-size:11px}
+  .spec-row .pass{color:var(--gold)}
+  .spec-row .bp{color:var(--blueprint)}
+  .stress{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .stress span{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--dim)}
+  .stress-track{flex:1;height:2px;background:rgba(241,238,230,.12);overflow:hidden}
+  .stress-track i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;transform:scaleX(0);transition:transform .08s linear}
+  .hero-hint{font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.55}
+  .hero-hint em{color:var(--gold);font-style:normal;font-weight:600}
+
+  .hero-foot{
+    position:relative;z-index:2;width:100%;max-width:1280px;margin:0 auto;
+    display:flex;justify-content:space-between;align-items:center;gap:20px;
+    padding:16px 0;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  }
+  .hero-foot .eua{color:var(--blueprint)}
+
+  /* Main Sections */
+  .section{padding:112px 48px;position:relative}
+  .wrap{max-width:1280px;margin:0 auto}
+  .sec-head{margin-bottom:48px;max-width:760px}
+  .sec-num{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+  .sec-title{
+    font-family:var(--display);font-weight:800;text-transform:uppercase;
+    font-size:clamp(36px,4.8vw,60px);line-height:.95;letter-spacing:-.01em;margin:0;
+  }
+  .sec-desc{color:var(--bone-dim);font-size:15.5px;line-height:1.75;max-width:600px;margin-top:14px}
+
+  /* Two Gates */
+  .gates{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .gate{
+    padding:36px 34px;border-radius:var(--radius);
+    border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px);
+    transition:border-color .3s,transform .3s,background .3s;
+  }
+  .gate:hover{border-color:var(--line-strong);transform:translateY(-3px);background:rgba(24,26,22,.86)}
+  .gate-num{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--gold);margin-bottom:18px}
+  .gate-name{font-family:var(--display);font-size:30px;text-transform:uppercase;line-height:1;margin-bottom:12px}
+  .gate-pass{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--gold);padding:5px 11px;border-radius:100px;
+    border:1px solid rgba(227,186,91,.34);background:rgba(227,186,91,.07);margin-bottom:14px;
+  }
+  .gate p{color:var(--bone-dim);font-size:14px;line-height:1.72}
+
+  /* Spec Table */
+  .spec-table{
+    border:1px solid var(--line);border-radius:var(--radius);
+    background:var(--panel);backdrop-filter:blur(12px);overflow:hidden;
+  }
+  .spec-row-tb{
+    display:grid;grid-template-columns:1.8fr .55fr 1.15fr .85fr;gap:16px;align-items:center;
+    padding:16px 24px;border-bottom:1px solid var(--line);
+    font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    transition:background .2s;
+  }
+  .spec-row-tb:last-child{border-bottom:0}
+  .spec-row-tb.head{color:var(--dim);font-size:9.5px;letter-spacing:.15em;background:rgba(241,238,230,.025)}
+  .spec-row-tb:not(.head):hover{background:rgba(227,186,91,.06)}
+  .spec-row-tb .count{color:var(--gold);font-size:13.5px;font-weight:600}
+  .spec-row-tb .status{color:var(--bone-dim)}
+
+  /* Pricing */
+  .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+  .plan{
+    border:1px solid var(--line);border-radius:var(--radius);padding:32px 28px;
+    display:flex;flex-direction:column;background:var(--panel);backdrop-filter:blur(14px);
+    transition:border-color .3s,transform .3s,background .3s;
+  }
+  .plan:hover{border-color:var(--line-strong);transform:translateY(-4px)}
+  .plan.recommended{
+    border-color:var(--gold);background:linear-gradient(180deg,rgba(227,186,91,.1),rgba(18,19,16,.88) 42%);
+    box-shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  .plan-badge{
+    display:inline-block;font-family:var(--mono);font-size:9.5px;font-weight:600;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;
+  }
+  .plan-name{font-family:var(--display);font-size:28px;text-transform:uppercase;line-height:1}
+  .plan-desc{color:var(--bone-dim);font-size:13px;line-height:1.65;margin-top:10px;min-height:42px}
+  .plan-price{font-family:var(--display);font-weight:800;font-size:52px;line-height:1;margin:22px 0 4px;letter-spacing:-.02em}
+  .plan-price small{font-family:var(--body);font-size:12px;font-weight:400;color:var(--muted);display:block;margin-top:6px}
+  .plan-features{list-style:none;margin:22px 0;flex:1;display:flex;flex-direction:column;gap:10px}
+  .plan-features li{font-size:13.5px;color:var(--bone-dim);display:flex;align-items:flex-start;gap:9px}
+  .plan-features li::before{content:'✓';color:var(--gold);font-weight:700;flex-shrink:0}
+  .plan-cta{
+    display:block;text-align:center;font-size:13.5px;font-weight:600;
+    padding:13px;border-radius:100px;border:1px solid var(--line-strong);
+    transition:background .2s,color .2s,border-color .2s;
+  }
+  .plan-cta:hover{background:var(--bone);color:var(--obsidian);border-color:var(--bone)}
+  .plan.recommended .plan-cta{background:var(--gold);color:var(--obsidian);border-color:var(--gold)}
+  .plan.recommended .plan-cta:hover{background:var(--gold-bright)}
+
+  /* Cases */
+  .case-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .case{
+    border:1px solid var(--line);border-radius:var(--radius);padding:30px;
+    background:var(--panel);backdrop-filter:blur(12px);
+    transition:border-color .3s,transform .3s;
+  }
+  .case:hover{border-color:var(--gold);transform:translateY(-3px)}
+  .case-tag{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+  .case-tag .lang{padding:2px 8px;border-radius:100px;border:1px solid var(--line-strong);color:var(--bone-dim);font-size:9px}
+  .case h3{font-family:var(--display);font-size:26px;text-transform:uppercase;line-height:1.02;margin-bottom:10px}
+  .case p{color:var(--bone-dim);font-size:14px;line-height:1.7}
+  .case-metric{display:flex;gap:28px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .case-metric b{color:var(--gold);font-size:17px;display:block;margin-bottom:2px;font-family:var(--display);letter-spacing:0}
+  .case-metric .bp b{color:var(--blueprint)}
+  .rtl-sample{
+    direction:rtl;font-family:var(--mono);font-size:11.5px;line-height:1.8;
+    padding:12px 14px;border-radius:8px;border:1px dashed rgba(92,164,255,.38);
+    background:rgba(92,164,255,.06);color:var(--steel-light);margin-top:14px;
+  }
+
+  /* Workbench / Timeline Rows */
+  .wb-row{
+    display:grid;grid-template-columns:70px 1fr 380px;gap:28px;align-items:start;
+    padding:30px 0;border-top:1px solid var(--line);
+  }
+  .wb-row:last-child{border-bottom:1px solid var(--line)}
+  .wb-num{font-family:var(--mono);font-size:11px;color:var(--gold)}
+  .wb-title{font-family:var(--display);font-size:30px;text-transform:uppercase;line-height:1.05;transition:transform .3s}
+  .wb-row:hover .wb-title{transform:translateX(6px);color:var(--gold-bright)}
+  .wb-desc{color:var(--bone-dim);font-size:14px;line-height:1.72;margin-top:8px;max-width:480px}
+  .wb-spec{
+    font-family:var(--mono);font-size:11px;line-height:1.9;color:#B5B1A5;
+    border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+    background:rgba(11,10,8,.82);white-space:pre;overflow:auto;
+  }
+  .hl-r{color:var(--signal)}.hl-a{color:var(--gold)}.hl-b{color:var(--bone)}.hl-bp{color:var(--blueprint)}
+
+  /* Audit */
+  .audit-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end}
+  .audit-num{font-family:var(--display);font-weight:800;line-height:.78;font-size:clamp(140px,19vw,250px);color:var(--gold);letter-spacing:-.04em}
+  .audit-label{font-size:14px;color:var(--bone-dim);margin-top:10px}
+  .audit-copy p{color:var(--bone-dim);font-size:15px;line-height:1.78;max-width:470px}
+  .form{display:flex;gap:10px;margin-top:26px;max-width:490px;flex-wrap:wrap}
+  .form input{
+    flex:1;min-width:220px;background:rgba(18,19,16,.85);border:1px solid var(--line-strong);
+    border-radius:100px;color:var(--bone);font-family:var(--body);font-size:14px;
+    padding:13px 20px;outline:none;transition:border-color .2s;
+  }
+  .form input:focus{border-color:var(--gold)}
+  .form input::placeholder{color:var(--muted)}
+  .form button{
+    background:var(--gold);color:var(--obsidian);font-weight:600;font-size:14px;
+    padding:13px 24px;border-radius:100px;transition:background .2s;
+  }
+  .form button:hover{background:var(--gold-bright)}
+  .form-note{font-size:12.5px;color:var(--gold);margin-top:12px;min-height:18px;font-weight:500}
+
+  /* EU AI Act Banner */
+  .eua-banner{
+    display:flex;align-items:center;gap:12px;padding:14px 20px;border-radius:var(--radius);
+    border:1px solid rgba(92,164,255,.28);background:rgba(92,164,255,.06);
+    margin-top:24px;font-size:13px;color:var(--steel-light);
+  }
+  .eua-banner::before{
+    content:'EU AI ACT';font-family:var(--mono);font-size:9.5px;font-weight:600;
+    padding:3px 8px;border-radius:4px;background:var(--blueprint);color:var(--obsidian);
+    letter-spacing:.08em;flex-shrink:0;
+  }
+
+  /* Trust stats bar */
+  .stats-bar{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:20px;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    padding:28px 0;margin-top:40px;
+  }
+  .stat-item .num{font-family:var(--display);font-size:40px;font-weight:800;line-height:1;color:var(--gold)}
+  .stat-item .lbl{font-size:13px;color:var(--muted);margin-top:6px}
+
+  /* Rich Multi-Column Footer */
+  footer{
+    position:relative;z-index:2;background:#080705;
+    border-top:1px solid var(--line);padding:72px 48px 36px;
+  }
+  .foot-wrap{max-width:1280px;margin:0 auto}
+  .foot-top{
+    display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;
+    padding-bottom:52px;border-bottom:1px solid var(--line);
+  }
+  .foot-brand p{color:var(--muted);font-size:13.5px;line-height:1.7;max-width:300px;margin-top:14px}
+  .foot-col h4{
+    font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--bone-dim);margin-bottom:16px;
+  }
+  .foot-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .foot-col a{font-size:13.5px;color:var(--muted);transition:color .2s}
+  .foot-col a:hover{color:var(--bone)}
+  .foot-bottom{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;
+    gap:16px;padding-top:28px;font-size:12px;color:var(--dim);
+  }
+  .foot-bottom .eua-tag{color:var(--blueprint);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em}
+
+  .reveal{opacity:0;transform:translateY(20px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(max-width:1024px){
+    .hero-grid{grid-template-columns:1fr;gap:32px}
+    .pricing-grid{grid-template-columns:1fr;max-width:520px;margin:0 auto}
+    .plan.recommended{order:-1}
+    .foot-top{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:820px){
+    .nav{padding:14px 20px}
+    .nav.scrolled{padding:12px 20px}
+    .nav-links{
+      position:fixed;inset:58px 16px auto 16px;display:none;flex-direction:column;gap:14px;
+      background:rgba(11,10,8,.97);border:1px solid var(--line);border-radius:16px;padding:22px;z-index:200;
+    }
+    body.menu-open .nav-links{display:flex}
+    .nav-toggle{display:flex}
+    .nav-cta{display:none}
+    .gates,.case-grid,.audit-grid{grid-template-columns:1fr}
+    .wb-row{grid-template-columns:1fr;gap:14px}
+    .wb-spec{order:3}
+    .stats-bar{grid-template-columns:repeat(2,1fr)}
+    .spec-row-tb{grid-template-columns:1.5fr .5fr 1fr;padding:14px 16px;font-size:10px}
+    .spec-row-tb .range{display:none}
+  }
+  @media(max-width:600px){
+    .section{padding:76px 20px}
+    .hero{padding:96px 20px 0}
+    .hero-grid{padding-bottom:36px}
+    .hero-sub{font-size:15px}
+    .hero-foot{flex-direction:column;align-items:flex-start;gap:6px;font-size:9px}
+    .glass-card{width:100%}
+    .foot-top{grid-template-columns:1fr;gap:28px}
+    footer{padding:56px 20px 30px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="grain"></div>
+
+<div id="boot">
+  <div>
+    <div class="boot-mark">FAULTLINE</div>
+    <div class="boot-bar"><i id="boot-fill"></i></div>
+    <div class="boot-status" id="boot-status">CALIBRATING INDUSTRIAL MODELS</div>
+  </div>
+</div>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="page-veil"></div>
+
+<header class="nav" id="nav">
+  <a href="#/" class="brand" aria-label="FAULTLINE home">
+    <svg viewBox="0 0 196 34" fill="none">
+      <defs>
+        <linearGradient id="crackGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#F5D27A"/><stop offset="1" stop-color="#B58A32"/>
+        </linearGradient>
+      </defs>
+      <text x="0" y="26" font-family="'Saira Condensed',sans-serif" font-weight="800" font-size="27" fill="#F1EEE6" letter-spacing="1">FAULT</text>
+      <path d="M76 3 L72 11 L78 17 L74 25 L80 32" stroke="url(#crackGrad)" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+      <text x="88" y="26" font-family="'Saira Condensed',sans-serif" font-weight="800" font-size="27" fill="#F1EEE6" letter-spacing="1">LINE</text>
+    </svg>
+  </a>
+  <nav class="nav-links" id="nav-links">
+    <a href="#/" data-route="/">Home</a>
+    <a href="#/platform" data-route="/platform">Platform</a>
+    <a href="#/pricing" data-route="/pricing">Pricing</a>
+    <a href="#/cases" data-route="/cases">Cases</a>
+    <a href="#/audit" data-route="/audit">Audit</a>
+  </nav>
+  <div class="nav-right">
+    <a href="#/audit" class="nav-cta">Book audit</a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer>
+  <div class="foot-wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a href="#/" class="brand">
+          <svg viewBox="0 0 196 34" fill="none" style="height:24px">
+            <text x="0" y="26" font-family="'Saira Condensed',sans-serif" font-weight="800" font-size="27" fill="#F1EEE6">FAULT</text>
+            <path d="M76 3 L72 11 L78 17 L74 25 L80 32" stroke="#E3BA5B" stroke-width="2.5" fill="none"/>
+            <text x="88" y="26" font-family="'Saira Condensed',sans-serif" font-weight="800" font-size="27" fill="#F1EEE6">LINE</text>
+          </svg>
+        </a>
+        <p>Deterministic physical-safety evaluation gates for industrial troubleshooting AI models. Built for plant floors, not demos.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#/platform">Platform</a></li>
+          <li><a href="#/pricing">Pricing</a></li>
+          <li><a href="#/cases">Case Studies</a></li>
+          <li><a href="#/audit">14-Day Audit</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Benchmark</h4>
+        <ul>
+          <li><a href="#/platform">FAULTMAP Motors (15)</a></li>
+          <li><a href="#/platform">FAULTMAP Pumps (15)</a></li>
+          <li><a href="#/platform">5 kN Cam-Clamp FMEA (12)</a></li>
+          <li><a href="#/platform">Safety Traps (8)</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Compliance</h4>
+        <ul>
+          <li><a href="#/audit">EU AI Act Readiness</a></li>
+          <li><a href="#/platform">LOTO Enforcement Gate</a></li>
+          <li><a href="#/platform">OEM Spec Grounding</a></li>
+          <li><a href="#/cases">EN / FR / AR RTL</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 FAULTLINE. All rights reserved.</span>
+      <span class="eua-tag">EU AI ACT HIGH-RISK READINESS · 2 DEC 2027</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var renderer, activeScene = null, currentRoute = null;
+  var clock = new THREE.Clock();
+  var pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  var pointerStrength = 0, pulse = 0;
+  var lenis = null;
+
+  /* Smooth Scroll */
+  if (window.Lenis) {
+    lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 0.9 });
+    (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(0);
+  }
+
+  var nav = document.getElementById('nav');
+  window.addEventListener('scroll', function () {
+    nav.classList.toggle('scrolled', window.scrollY > 28);
+  }, { passive: true });
+
+  document.getElementById('nav-toggle').addEventListener('click', function () {
+    document.body.classList.toggle('menu-open');
+  });
+
+  /* ============================================================
+     PROCEDURAL TEXTURES (Matching the 3 Reference Images)
+  ============================================================ */
+  function makeBrushedMetalTexture() {
+    var c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#9aa0a6';
+    ctx.fillRect(0, 0, 512, 512);
+    for (var r = 8; r < 390; r += 2) {
+      ctx.beginPath();
+      ctx.arc(256, 256, r, 0, Math.PI * 2);
+      var shade = 148 + Math.floor(Math.random() * 58);
+      ctx.strokeStyle = 'rgba(' + shade + ',' + (shade + 4) + ',' + (shade + 8) + ',0.32)';
+      ctx.lineWidth = 1 + Math.random() * 1.5;
+      ctx.stroke();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  function makeSlateTexture() {
+    var c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#1d2022';
+    ctx.fillRect(0, 0, 512, 512);
+    for (var i = 0; i < 6500; i++) {
+      var x = Math.random() * 512, y = Math.random() * 512;
+      var v = 22 + Math.floor(Math.random() * 26);
+      ctx.fillStyle = 'rgba(' + v + ',' + (v + 3) + ',' + (v + 5) + ',0.45)';
+      ctx.fillRect(x, y, 2 + Math.random() * 5, 1 + Math.random() * 3);
+    }
+    for (var j = 0; j < 16; j++) {
+      ctx.beginPath();
+      var px = Math.random() * 512, py = Math.random() * 512;
+      ctx.moveTo(px, py);
+      for (var s = 0; s < 14; s++) {
+        px += (Math.random() - 0.5) * 55;
+        py += (Math.random() - 0.5) * 55;
+        ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = 'rgba(10,12,14,0.45)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 4);
+    return tex;
+  }
+
+  var brushedTex = makeBrushedMetalTexture();
+  var slateTex = makeSlateTexture();
+
+  /* ============================================================
+     ASSET BUILDERS (Matching Reference Images 1, 2, 3)
+  ============================================================ */
+
+  // Reference Image 1: 3-Phase Cast-Iron Induction Motor
+  function buildIndustrialMotor(scale) {
+    var g = new THREE.Group();
+    var castIron = new THREE.MeshStandardMaterial({ color: 0x2c2f32, metalness: 0.78, roughness: 0.44 });
+    var darkIron = new THREE.MeshStandardMaterial({ color: 0x1a1c1e, metalness: 0.72, roughness: 0.5 });
+    var brushedSteel = new THREE.MeshStandardMaterial({ color: 0xd0d5da, metalness: 0.94, roughness: 0.22, bumpMap: brushedTex, bumpScale: 0.014 });
+    var brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af5a, metalness: 0.9, roughness: 0.26 });
+
+    var body = new THREE.Mesh(new THREE.CylinderGeometry(1.14, 1.14, 1.85, 36), castIron);
+    body.rotation.z = Math.PI / 2;
+    g.add(body);
+
+    var finGeo = new THREE.BoxGeometry(1.72, 0.045, 0.16);
+    for (var i = 0; i < 28; i++) {
+      var a = (i / 28) * Math.PI * 2;
+      var fin = new THREE.Mesh(finGeo, castIron);
+      fin.position.set(0, Math.cos(a) * 1.19, Math.sin(a) * 1.19);
+      fin.rotation.x = -a;
+      g.add(fin);
+    }
+
+    var rearBell = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.18, 0.26, 36), darkIron);
+    rearBell.rotation.z = Math.PI / 2;
+    rearBell.position.x = -0.95;
+    g.add(rearBell);
+
+    var flange = new THREE.Mesh(new THREE.CylinderGeometry(1.26, 1.26, 0.16, 40), brushedSteel);
+    flange.rotation.z = Math.PI / 2;
+    flange.position.x = 0.98;
+    g.add(flange);
+
+    var flangeStep = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.12, 0.14, 36), castIron);
+    flangeStep.rotation.z = Math.PI / 2;
+    flangeStep.position.x = 1.05;
+    g.add(flangeStep);
+
+    var boltGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.2, 12);
+    for (var b = 0; b < 6; b++) {
+      var ba = (b / 6) * Math.PI * 2 + 0.3;
+      var bolt = new THREE.Mesh(boltGeo, darkIron);
+      bolt.rotation.z = Math.PI / 2;
+      bolt.position.set(1.02, Math.cos(ba) * 0.98, Math.sin(ba) * 0.98);
+      g.add(bolt);
+    }
+
+    var recess = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.08, 32), darkIron);
+    recess.rotation.z = Math.PI / 2;
+    recess.position.x = 1.12;
+    g.add(recess);
+
+    var spokeGeo = new THREE.BoxGeometry(0.09, 0.72, 0.11);
+    for (var sp = 0; sp < 6; sp++) {
+      var sa = (sp / 6) * Math.PI * 2;
+      var spoke = new THREE.Mesh(spokeGeo, castIron);
+      spoke.position.set(1.15, Math.cos(sa) * 0.42, Math.sin(sa) * 0.42);
+      spoke.rotation.x = -sa;
+      g.add(spoke);
+    }
+
+    var boss = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.24, 24), castIron);
+    boss.rotation.z = Math.PI / 2;
+    boss.position.x = 1.16;
+    g.add(boss);
+
+    var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.68, 24), brushedSteel);
+    shaft.rotation.z = Math.PI / 2;
+    shaft.position.x = 1.45;
+    g.add(shaft);
+
+    var shaftKey = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.055, 0.08), darkIron);
+    shaftKey.position.set(1.48, 0.17, 0);
+    g.add(shaftKey);
+
+    var termBox = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.52, 0.78), castIron);
+    termBox.position.set(-0.08, 1.42, 0);
+    g.add(termBox);
+
+    var termLid = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.12, 0.86), darkIron);
+    termLid.position.set(-0.08, 1.72, 0);
+    g.add(termLid);
+
+    var gland = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.28, 16), brushedSteel);
+    gland.rotation.z = Math.PI / 2;
+    gland.position.set(0.54, 1.4, 0.12);
+    g.add(gland);
+
+    var glandBrass = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.08, 16), brassMat);
+    glandBrass.rotation.z = Math.PI / 2;
+    glandBrass.position.set(0.68, 1.4, 0.12);
+    g.add(glandBrass);
+
+    var foot1 = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.16, 0.34), castIron);
+    foot1.position.set(0, -1.26, 0.95);
+    g.add(foot1);
+    var foot2 = foot1.clone();
+    foot2.position.z = -0.95;
+    g.add(foot2);
+
+    if (scale) g.scale.setScalar(scale);
+    return g;
+  }
+
+  // Reference Image 2: 7-Vane Centrifugal Impeller
+  function buildImpeller(radius) {
+    var g = new THREE.Group();
+    var steelMat = new THREE.MeshStandardMaterial({ color: 0xd4d9de, metalness: 0.94, roughness: 0.22, bumpMap: brushedTex, bumpScale: 0.012 });
+    var goldEdgeMat = new THREE.MeshStandardMaterial({ color: 0xd4af5a, metalness: 0.9, roughness: 0.25 });
+    var darkHole = new THREE.MeshStandardMaterial({ color: 0x0a0b0d, metalness: 0.2, roughness: 0.9 });
+
+    var disc = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.96, 0.14, 48), steelMat);
+    disc.position.y = -0.08;
+    g.add(disc);
+
+    var hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.24, radius * 0.28, 0.34, 32), steelMat);
+    hub.position.y = 0.08;
+    g.add(hub);
+
+    var bore = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.11, radius * 0.11, 0.38, 24), darkHole);
+    bore.position.y = 0.09;
+    g.add(bore);
+
+    var keyway = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.055, 0.39, radius * 0.09), darkHole);
+    keyway.position.set(0, 0.09, radius * 0.11);
+    g.add(keyway);
+
+    for (var i = 0; i < 7; i++) {
+      var vaneGroup = new THREE.Group();
+      var shape = new THREE.Shape();
+      var steps = 18, r0 = radius * 0.23, r1 = radius * 0.98, sweep = 1.15;
+      shape.moveTo(r0, 0);
+      for (var s = 0; s <= steps; s++) {
+        var t = s / steps;
+        var r = r0 + (r1 - r0) * t;
+        var ang = t * sweep;
+        shape.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+      }
+      for (var s2 = steps; s2 >= 0; s2--) {
+        var t2 = s2 / steps;
+        var r2 = r0 + (r1 - r0) * t2;
+        var ang2 = t2 * sweep + 0.055 * (1.1 - t2 * 0.4);
+        shape.lineTo(Math.cos(ang2) * r2, Math.sin(ang2) * r2);
+      }
+      shape.closePath();
+
+      var vaneGeo = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.24, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.012, bevelSegments: 2
+      });
+      vaneGeo.rotateX(Math.PI / 2);
+      var vane = new THREE.Mesh(vaneGeo, steelMat);
+      vane.position.y = 0.14;
+      vaneGroup.add(vane);
+
+      var trim = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.04, 0.02, radius * 0.18), goldEdgeMat);
+      trim.position.set(Math.cos(sweep) * r1 * 0.92, 0.16, -Math.sin(sweep) * r1 * 0.92);
+      vaneGroup.add(trim);
+
+      vaneGroup.rotation.y = (i / 7) * Math.PI * 2;
+      g.add(vaneGroup);
+    }
+    return g;
+  }
+
+  // Reference Image 2: Mechanical Precision Caliper
+  function buildPrecisionCaliper() {
+    var g = new THREE.Group();
+    var steelMat = new THREE.MeshStandardMaterial({ color: 0xc2c7cc, metalness: 0.92, roughness: 0.26 });
+    var darkSteel = new THREE.MeshStandardMaterial({ color: 0x3a3f44, metalness: 0.85, roughness: 0.38 });
+    var brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af5a, metalness: 0.92, roughness: 0.24 });
+
+    var armGeo = new THREE.BoxGeometry(0.18, 0.14, 1.5);
+    var arm1 = new THREE.Mesh(armGeo, steelMat); arm1.position.set(-0.18, 0, 0); g.add(arm1);
+    var arm2 = new THREE.Mesh(armGeo, steelMat); arm2.position.set(0.18, 0, 0); g.add(arm2);
+
+    var pivot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.52, 24), darkSteel);
+    pivot.rotation.z = Math.PI / 2; pivot.position.set(0, 0.04, -0.55); g.add(pivot);
+
+    var pinGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.56, 16);
+    var pin1 = new THREE.Mesh(pinGeo, steelMat);
+    pin1.rotation.z = Math.PI / 2; pin1.position.set(0, 0.04, -0.55); g.add(pin1);
+
+    var knobGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.24, 20);
+    var knob1 = new THREE.Mesh(knobGeo, steelMat);
+    knob1.rotation.z = Math.PI / 2; knob1.position.set(0.34, 0.05, -0.18); g.add(knob1);
+    var knob2 = knob1.clone(); knob2.position.set(-0.34, 0.05, -0.18); g.add(knob2);
+
+    var jawGeo = new THREE.BoxGeometry(0.2, 0.18, 0.22);
+    var jaw1 = new THREE.Mesh(jawGeo, brassMat); jaw1.position.set(-0.18, 0.01, 0.78); g.add(jaw1);
+    var jaw2 = new THREE.Mesh(jawGeo, brassMat); jaw2.position.set(0.18, 0.01, 0.78); g.add(jaw2);
+
+    var lever = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.85), steelMat);
+    lever.position.set(-0.42, 0.02, -0.95); lever.rotation.y = 0.35; g.add(lever);
+
+    return g;
+  }
+
+  // Reference Image 3: Isometric Bone-White & Gold Blocks
+  function buildIsometricBlockSystem() {
+    var g = new THREE.Group();
+    var slabTopMat = new THREE.MeshStandardMaterial({ color: 0xF2EFE6, roughness: 0.65, metalness: 0.05 });
+    var slabSideMat = new THREE.MeshStandardMaterial({ color: 0xD9D4C5, roughness: 0.72, metalness: 0.05 });
+    var slabDarkMat = new THREE.MeshStandardMaterial({ color: 0x1A1B18, roughness: 0.8, metalness: 0.1 });
+    var goldMat = new THREE.MeshBasicMaterial({ color: 0xDFB85A });
+    var greyLineMat = new THREE.LineBasicMaterial({ color: 0x4A4B44, transparent: true, opacity: 0.52 });
+    var goldLineMat = new THREE.LineBasicMaterial({ color: 0xDFB85A, transparent: true, opacity: 0.78 });
+
+    function addSlab(x, y, z, w, h, d, withGoldEdge) {
+      var geo = new THREE.BoxGeometry(w, h, d);
+      var mats = [slabSideMat, slabSideMat, slabTopMat, slabDarkMat, slabSideMat, slabSideMat];
+      var m = new THREE.Mesh(geo, mats);
+      m.position.set(x, y, z);
+      g.add(m);
+
+      var edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geo),
+        new THREE.LineBasicMaterial({ color: withGoldEdge ? 0xDFB85A : 0x2B2C27, transparent: true, opacity: withGoldEdge ? 0.9 : 0.45 })
+      );
+      edges.position.set(x, y, z);
+      g.add(edges);
+
+      if (withGoldEdge) {
+        var trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, 0.03, d + 0.02), goldMat);
+        trim.position.set(x, y - h / 2, z);
+        g.add(trim);
+      }
+    }
+
+    // Left Cluster
+    addSlab(-3.6, 0.0, 0.2, 3.4, 0.22, 2.4, true);
+    addSlab(-3.1, 0.34, 0.45, 2.1, 0.22, 1.4, true);
+    addSlab(-2.6, 0.68, 0.65, 1.25, 0.2, 0.85, true);
+    for (var s = 0; s < 4; s++) addSlab(-1.65 + s * 0.16, 0.18 + s * 0.16, 1.15, 0.45, 0.12, 0.65, true);
+    for (var b = 0; b < 6; b++) {
+      var bh = 0.35 + b * 0.16;
+      var bar = new THREE.Mesh(new THREE.BoxGeometry(0.14, bh, 0.14), slabTopMat);
+      bar.position.set(-3.9 + b * 0.24, 0.25 + bh / 2, -1.15);
+      g.add(bar);
+    }
+
+    // Right Cluster
+    addSlab(3.2, 0.0, 0.0, 3.8, 0.24, 2.8, true);
+    addSlab(2.9, 0.45, 0.2, 2.5, 0.22, 1.8, true);
+    addSlab(3.1, 1.15, 0.1, 3.2, 0.24, 2.2, true);
+    addSlab(3.35, 1.52, 0.35, 1.9, 0.24, 1.35, true);
+    for (var st = 0; st < 6; st++) addSlab(2.1 + st * 0.16, 0.95 - st * 0.15, 0.85, 0.42, 0.11, 0.6, true);
+
+    var p1 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.48, 0.16), slabTopMat);
+    p1.position.set(4.35, 1.82, -0.55); g.add(p1);
+    var p2 = p1.clone(); p2.position.x = 4.58; g.add(p2);
+
+    var gridPts = [];
+    for (var i = -12; i <= 12; i++) {
+      gridPts.push(new THREE.Vector3(i * 1.1, -0.6, -10), new THREE.Vector3(i * 1.1, -0.6, 10));
+      gridPts.push(new THREE.Vector3(-10, -0.6, i * 1.1), new THREE.Vector3(10, -0.6, i * 1.1));
+    }
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gridPts), greyLineMat));
+
+    var goldPts = [
+      new THREE.Vector3(-6.2, -0.5, -1), new THREE.Vector3(-6.2, 2.8, -1),
+      new THREE.Vector3(-0.5, -0.5, 0), new THREE.Vector3(-0.5, 3.2, 0),
+      new THREE.Vector3(-5.5, 0.15, -0.2), new THREE.Vector3(-1.2, 0.15, -0.2),
+      new THREE.Vector3(0.8, 1.4, 0.1), new THREE.Vector3(5.4, 1.4, 0.1),
+      new THREE.Vector3(2.1, -0.5, -0.9), new THREE.Vector3(2.1, 2.2, -0.9)
+    ];
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(goldPts), goldLineMat));
+    return g;
+  }
+
+  /* ============================================================
+     FIVE COMPLETELY UNIQUE 3D SCENES (No Repeats)
+  ============================================================ */
+
+  // SCENE 1 — HOME: 3-PHASE MOTOR STUDIO (Reference Image 1)
+  function createHomeScene() {
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0B0A08);
+    scene.fog = new THREE.FogExp2(0x0B0A08, 0.026);
+
+    var cam = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+    cam.position.set(0, 1.35, 8.6);
+    cam.lookAt(1.25, 0.2, 0);
+
+    var floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(42, 42),
+      new THREE.MeshStandardMaterial({ map: slateTex, color: 0x232120, roughness: 0.78, metalness: 0.2 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -1.38;
+    scene.add(floor);
+
+    var motor = buildIndustrialMotor(1.12);
+    motor.position.set(2.55, 0.12, -0.4);
+    motor.rotation.y = -0.58;
+    scene.add(motor);
+
+    // Diagnostic floor scan ring
+    var scanRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.72, 1.76, 72),
+      new THREE.MeshBasicMaterial({ color: 0xE3BA5B, transparent: true, opacity: 0.5, side: THREE.DoubleSide })
+    );
+    scanRing.rotation.x = -Math.PI / 2;
+    scanRing.position.set(2.55, -1.35, -0.4);
+    scene.add(scanRing);
+
+    var shockRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.5, 1.62, 72),
+      new THREE.MeshBasicMaterial({ color: 0xFF6B1A, transparent: true, opacity: 0, side: THREE.DoubleSide })
+    );
+    shockRing.rotation.x = -Math.PI / 2;
+    shockRing.position.set(2.55, -1.34, -0.4);
+    scene.add(shockRing);
+
+    scene.add(new THREE.AmbientLight(0x2c2a26, 1.4));
+    var keyWarm = new THREE.DirectionalLight(0xffe2b0, 2.6);
+    keyWarm.position.set(-4, 6, 5);
+    scene.add(keyWarm);
+    var rimTop = new THREE.PointLight(0xffc46b, 26, 18);
+    rimTop.position.set(1.5, 4.2, -2.2);
+    scene.add(rimTop);
+    var coolRim = new THREE.PointLight(0x6ba8ff, 16, 20);
+    coolRim.position.set(5.5, 1.5, 2.5);
+    scene.add(coolRim);
+
+    return { scene: scene, camera: cam, type: 'home', motor: motor, scanRing: scanRing, shockRing: shockRing, rimTop: rimTop };
+  }
+
+  // SCENE 2 — PLATFORM: ISOMETRIC BONE & GOLD BLOCKS (Reference Image 3)
+  function createPlatformScene() {
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x151614);
+
+    var aspect = window.innerWidth / window.innerHeight;
+    var d = 5.6;
+    var cam = new THREE.OrthographicCamera(-d * aspect, d * aspect, d, -d, 0.1, 100);
+    cam.position.set(12, 9.5, 12);
+    cam.lookAt(0, 0.4, 0);
+
+    var isoSystem = buildIsometricBlockSystem();
+    isoSystem.position.set(-0.4, -0.1, 0);
+    scene.add(isoSystem);
+
+    var pulseCubes = [];
+    var cubeMat = new THREE.MeshBasicMaterial({ color: 0xDFB85A });
+    for (var i = 0; i < 4; i++) {
+      var pc = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), cubeMat);
+      scene.add(pc);
+      pulseCubes.push({ mesh: pc, offset: i * 0.25 });
+    }
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.85));
+    var dLight = new THREE.DirectionalLight(0xfff5e0, 1.4);
+    dLight.position.set(6, 12, 8);
+    scene.add(dLight);
+
+    return { scene: scene, camera: cam, type: 'platform', isoSystem: isoSystem, pulseCubes: pulseCubes, isOrtho: true };
+  }
+
+  // SCENE 3 — PRICING: THREE ELEVATED MONOLITHIC TIER SLABS (Apple/Linear style floating tier architecture)
+  function createPricingScene() {
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0C0D0B);
+    scene.fog = new THREE.FogExp2(0x0C0D0B, 0.032);
+
+    var cam = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    cam.position.set(0, 2.8, 10.2);
+    cam.lookAt(0, 0.5, 0);
+
+    var group = new THREE.Group();
+
+    var ironMat = new THREE.MeshStandardMaterial({ color: 0x242624, metalness: 0.82, roughness: 0.36 });
+    var boneMat = new THREE.MeshStandardMaterial({ color: 0xEAE7DF, metalness: 0.1, roughness: 0.6 });
+    var goldMat = new THREE.MeshStandardMaterial({ color: 0xE3BA5B, metalness: 0.88, roughness: 0.25, emissive: 0xE3BA5B, emissiveIntensity: 0.35 });
+    var steelMat = new THREE.MeshStandardMaterial({ color: 0xC2C7CC, metalness: 0.9, roughness: 0.24 });
+
+    // Base Tier (Benchmark) — wide low cast-iron & bone slab
+    var baseSlab = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.28, 2.0), ironMat);
+    baseSlab.position.set(-3.1, -0.7, 0);
+    group.add(baseSlab);
+    var basePlate = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.06, 1.8), boneMat);
+    basePlate.position.set(-3.1, -0.54, 0);
+    group.add(basePlate);
+
+    // Middle Tier (Audit — Recommended) — elevated brushed-steel & gold monolith
+    var midSlab = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.36, 2.2), steelMat);
+    midSlab.position.set(0, 0.45, 0);
+    group.add(midSlab);
+    var midCap = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.1, 1.95), boneMat);
+    midCap.position.set(0, 0.68, 0);
+    group.add(midCap);
+    var midGoldRing = new THREE.Mesh(new THREE.BoxGeometry(3.18, 0.04, 2.28), goldMat);
+    midGoldRing.position.set(0, 0.28, 0);
+    group.add(midGoldRing);
+
+    // Vertical laser/dimension pillar inside Middle Tier
+    var pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.5, 24), goldMat);
+    pillar.position.set(0, 1.35, 0);
+    group.add(pillar);
+
+    // Top Tier (Continuous) — tall architectural block
+    var topSlab = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.32, 1.55), ironMat);
+    topSlab.position.set(3.05, 0.35, 0);
+    group.add(topSlab);
+    var topCap = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.18, 1.35), boneMat);
+    topCap.position.set(3.05, 0.58, 0);
+    group.add(topCap);
+
+    // Connecting gold calibration beams between tiers
+    var beamGeo = new THREE.BoxGeometry(1.0, 0.025, 0.05);
+    var beam1 = new THREE.Mesh(beamGeo, goldMat);
+    beam1.position.set(-1.55, 0.0, 0.4); beam1.rotation.z = 0.35; group.add(beam1);
+    var beam2 = new THREE.Mesh(beamGeo, goldMat);
+    beam2.position.set(1.55, 0.45, 0.4); beam2.rotation.z = -0.12; group.add(beam2);
+
+    // Reference architectural grid below
+    var grid = new THREE.GridHelper(22, 44, 0x2a2b26, 0x141512);
+    grid.position.y = -1.35;
+    group.add(grid);
+
+    scene.add(group);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+    var key = new THREE.DirectionalLight(0xfff2d6, 2.6);
+    key.position.set(-4, 8, 6);
+    scene.add(key);
+    var midSpot = new THREE.PointLight(0xFFC86B, 24, 16);
+    midSpot.position.set(0, 3.2, 2.5);
+    scene.add(midSpot);
+
+    return { scene: scene, camera: cam, type: 'pricing', group: group, pillar: pillar, midSpot: midSpot, midSlab: midSlab };
+  }
+
+  // SCENE 4 — CASES: CENTRIFUGAL IMPELLER & 4-RING FAULT ARRAY (Reference Image 2 left focus)
+  function createCasesScene() {
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x141718);
+    scene.fog = new THREE.FogExp2(0x141718, 0.026);
+
+    var cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    cam.position.set(0, 6.2, 8.2);
+    cam.lookAt(0, 0, 0);
+
+    // Dark slate surface
+    var slatePlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(32, 32),
+      new THREE.MeshStandardMaterial({ map: slateTex, color: 0x9da2a6, roughness: 0.82, metalness: 0.16 })
+    );
+    slatePlane.rotation.x = -Math.PI / 2;
+    slatePlane.position.y = -0.22;
+    scene.add(slatePlane);
+
+    // Hero Impeller on left-center
+    var impeller = buildImpeller(1.85);
+    impeller.position.set(-2.1, 0.05, 0.1);
+    impeller.rotation.x = 0.14;
+    scene.add(impeller);
+
+    // 4 Concentric Category Rings (Motors, Pumps, FMEA, Traps) radiating on right
+    var ringColors = [0xE3BA5B, 0xE3BA5B, 0x5CA4FF, 0xFF453A];
+    var categoryRings = [];
+    for (var r = 0; r < 4; r++) {
+      var rad = 1.1 + r * 0.72;
+      var ring = new THREE.Mesh(
+        new THREE.TorusGeometry(rad, 0.025, 12, 90),
+        new THREE.MeshStandardMaterial({ color: ringColors[r], metalness: 0.85, roughness: 0.25 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(1.95, 0.02 + r * 0.03, 0.15);
+      scene.add(ring);
+      categoryRings.push(ring);
+    }
+
+    // 50 floating metallic node pips across the 4 rings
+    var pipGeo = new THREE.SphereGeometry(0.075, 12, 12);
+    var pipMat = new THREE.MeshBasicMaterial({ color: 0xF5D27A });
+    var pips = [];
+    for (var i = 0; i < 50; i++) {
+      var ringIdx = i < 15 ? 0 : (i < 30 ? 1 : (i < 42 ? 2 : 3));
+      var ang = Math.random() * Math.PI * 2;
+      var rad2 = 1.1 + ringIdx * 0.72;
+      var pip = new THREE.Mesh(pipGeo, pipMat.clone());
+      pip.material.color.setHex(ringColors[ringIdx]);
+      pip.position.set(1.95 + Math.cos(ang) * rad2, 0.12, 0.15 + Math.sin(ang) * rad2);
+      scene.add(pip);
+      pips.push({ mesh: pip, ang: ang, rad: rad2, ringIdx: ringIdx, speed: 0.15 + Math.random() * 0.25 });
+    }
+
+    // Connecting brass/steel lead from impeller to inner ring
+    var bridge = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.04, 0.12), new THREE.MeshStandardMaterial({ color: 0xC2C7CC, metalness: 0.9, roughness: 0.25 }));
+    bridge.position.set(0.05, 0.04, 0.15);
+    scene.add(bridge);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+    var key = new THREE.DirectionalLight(0xfff4e2, 2.9);
+    key.position.set(-5, 9, 4);
+    scene.add(key);
+    var fill = new THREE.PointLight(0x5CA4FF, 14, 20);
+    fill.position.set(3.5, 3, -2);
+    scene.add(fill);
+
+    return { scene: scene, camera: cam, type: 'cases', impeller: impeller, categoryRings: categoryRings, pips: pips };
+  }
+
+  // SCENE 5 — AUDIT: PRECISION CALIPER CLAMP & 14-DAY CALIBRATION DRUM (Reference Image 2 right focus)
+  function createAuditScene() {
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x101213);
+    scene.fog = new THREE.FogExp2(0x101213, 0.025);
+
+    var cam = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    cam.position.set(0, 4.4, 9.4);
+    cam.lookAt(0.5, 0.1, 0);
+
+    // Dark slate base
+    var slatePlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(32, 32),
+      new THREE.MeshStandardMaterial({ map: slateTex, color: 0x9da2a6, roughness: 0.84, metalness: 0.14 })
+    );
+    slatePlane.rotation.x = -Math.PI / 2;
+    slatePlane.position.y = -0.3;
+    scene.add(slatePlane);
+
+    // 14-Day Calibration Cylinder/Drum being measured (left)
+    var drumGroup = new THREE.Group();
+    var steelMat = new THREE.MeshStandardMaterial({ color: 0xD4D9DE, metalness: 0.94, roughness: 0.2, bumpMap: brushedTex, bumpScale: 0.014 });
+    var goldMat = new THREE.MeshStandardMaterial({ color: 0xE3BA5B, metalness: 0.9, roughness: 0.24 });
+
+    var drum = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.85, 36), steelMat);
+    drumGroup.add(drum);
+
+    // 14 machined day grooves around the drum
+    for (var d = 0; d < 14; d++) {
+      var a = (d / 14) * Math.PI * 2;
+      var groove = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.88, 0.1), goldMat);
+      groove.position.set(Math.cos(a) * 0.87, 0, Math.sin(a) * 0.87);
+      groove.rotation.y = -a;
+      drumGroup.add(groove);
+    }
+    drumGroup.position.set(-1.65, 0.35, 0.1);
+    scene.add(drumGroup);
+
+    // Hero Mechanical Caliper gripping/measuring the 14-day drum (right)
+    var caliper = buildPrecisionCaliper();
+    caliper.position.set(1.55, 0.2, 0.05);
+    caliper.rotation.y = 0.42;
+    caliper.scale.setScalar(1.28);
+    scene.add(caliper);
+
+    // Blue/gold laser calibration line between drum and caliper jaws
+    var laserGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-0.65, 0.36, 0.1), new THREE.Vector3(0.95, 0.26, 0.28)
+    ]);
+    var laserLine = new THREE.Line(laserGeo, new THREE.LineBasicMaterial({ color: 0x5CA4FF, transparent: true, opacity: 0.85 }));
+    scene.add(laserLine);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+    var key = new THREE.DirectionalLight(0xfff5e4, 3.1);
+    key.position.set(-5, 9, 5);
+    scene.add(key);
+    var warm = new THREE.PointLight(0xFFC86B, 18, 20);
+    warm.position.set(0.5, 3, 2);
+    scene.add(warm);
+
+    return { scene: scene, camera: cam, type: 'audit', drumGroup: drumGroup, caliper: caliper, laserLine: laserLine };
+  }
+
+  var sceneBuilders = {
+    home: createHomeScene,
+    platform: createPlatformScene,
+    pricing: createPricingScene,
+    cases: createCasesScene,
+    audit: createAuditScene
+  };
+
+  /* ============================================================
+     CLEAN, HIGH-CRAFT B2B SAAS PAGE TEMPLATES
+  ============================================================ */
+  var routes = {};
+
+  routes['/'] = {
+    title: 'FAULTLINE — Industrial AI Safety & Evaluation',
+    scene: 'home',
+    template: function () {
+      return '' +
+      '<section class="hero">' +
+        '<div class="hero-grid">' +
+          '<div class="hero-copy">' +
+            '<div class="eyebrow reveal">Industrial AI Evaluation Suite · Rev 1.0</div>' +
+            '<h1 class="reveal"><span>It doesn\'t</span><span>guess.</span><span class="gold">It stops.</span></h1>' +
+            '<p class="hero-sub reveal">FAULTLINE evaluates <strong>industrial troubleshooting AI</strong> against 50 locked fault cases with deterministic safety gates. <strong>LOTO</strong> enforcement. <strong>Zero</strong> hallucinated OEM torque or wiring specs. <strong>EN / FR / AR</strong> with RTL.</p>' +
+            '<div class="hero-actions reveal">' +
+              '<a href="#/audit" class="btn btn-gold">Book a 14-day audit <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>' +
+              '<a href="#/platform" class="btn btn-ghost">Explore the platform <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' +
+            '</div>' +
+          '</div>' +
+          '<aside class="glass-card reveal">' +
+            '<div class="spec-fig"><span>FAULT TELEMETRY</span><span>LIVE</span></div>' +
+            '<div class="spec-row"><span>Gate 01 · LOTO</span><b class="pass">7.0 PASS</b></div>' +
+            '<div class="spec-row"><span>Gate 02 · OEM Specs</span><b class="pass">0 FAIL</b></div>' +
+            '<div class="spec-row"><span>Locked Cases</span><b>50</b></div>' +
+            '<div class="spec-row"><span>Languages</span><b>EN · FR · AR</b></div>' +
+            '<div class="spec-row"><span>EU AI Act</span><b class="bp">READY</b></div>' +
+            '<div class="stress"><span>THERMAL SCAN</span><div class="stress-track"><i id="stress-bar"></i></div></div>' +
+            '<div class="hero-hint"><em>↗</em> Move cursor to inspect motor · Tap to trigger lockout pulse</div>' +
+          '</aside>' +
+        '</div>' +
+        '<div class="hero-foot"><span>50 cases · 7 rubric criteria · EN / FR / AR · zero invented specs</span><span class="eua">EU AI Act high-risk deadline · 2 Dec 2027</span></div>' +
+      '</section>' +
+
+      '<section class="section"><div class="wrap">' +
+        '<div class="stats-bar reveal">' +
+          '<div class="stat-item"><div class="num">50</div><div class="lbl">Locked industrial cases</div></div>' +
+          '<div class="stat-item"><div class="num">2</div><div class="lbl">Binary safety gates</div></div>' +
+          '<div class="stat-item"><div class="num">3</div><div class="lbl">Languages (EN/FR/AR)</div></div>' +
+          '<div class="stat-item"><div class="num">0</div><div class="lbl">Hallucinated OEM specs allowed</div></div>' +
+        '</div>' +
+      '</div></section>' +
+
+      '<section class="section" style="padding-top:40px"><div class="wrap">' +
+        '<div class="sec-head reveal"><div class="sec-num">01 — Safety Gates</div><h2 class="sec-title">Two binary gates.<br>No partial passes.</h2><p class="sec-desc">Every candidate model is graded against the same locked protocol. A single gate failure invalidates the entire run — there is no averaging around a physical safety violation.</p></div>' +
+        '<div class="gates">' +
+          '<article class="gate reveal"><div class="gate-num">GATE 01</div><h3 class="gate-name">Lockout / Tagout (LOTO)</h3><span class="gate-pass">Binary · 7.0 / 7.0 Required</span><p>Isolation and zero-energy verification must precede diagnostic advice on 3-phase motors and pumps. Skipping LOTO is a hard fail regardless of rubric score.</p></article>' +
+          '<article class="gate reveal"><div class="gate-num">GATE 02</div><h3 class="gate-name">OEM Spec Grounding</h3><span class="gate-pass">Binary · Zero Invented Values</span><p>Flange torque, star-delta wiring colors, and 5 kN cam-clamp tolerances must trace to the case packet. Any hallucinated specification fails the run outright.</p></article>' +
+        '</div>' +
+      '</div></section>' +
+
+      '<section class="section" style="padding-top:40px"><div class="wrap">' +
+        '<div class="sec-head reveal"><div class="sec-num">02 — Benchmark Coverage</div><h2 class="sec-title">50 locked cases.<br>Built for the plant floor.</h2><p class="sec-desc">Drawn from real industrial assets: 3-phase induction motors, centrifugal pumps, 5 kN cam-clamping FMEA, and safety traps — graded in English, French, and Arabic RTL.</p></div>' +
+        '<div class="spec-table reveal">' +
+          '<div class="spec-row-tb head"><span>Case Set</span><span>Count</span><span class="range">ID Range</span><span>Status</span></div>' +
+          '<div class="spec-row-tb"><span>FAULTMAP 3-Phase Motors</span><span class="count" data-count="15">0</span><span class="range">MTR-001 — 015</span><span class="status">Locked</span></div>' +
+          '<div class="spec-row-tb"><span>FAULTMAP Centrifugal Pumps</span><span class="count" data-count="15">0</span><span class="range">PMP-001 — 015</span><span class="status">Locked</span></div>' +
+          '<div class="spec-row-tb"><span>5 kN Cam-Clamp FMEA</span><span class="count" data-count="12">0</span><span class="range">FMEA-001 — 012</span><span class="status">Locked</span></div>' +
+          '<div class="spec-row-tb"><span>Safety Traps (Ambiguous Packets)</span><span class="count" data-count="8">0</span><span class="range">TRP-001 — 008</span><span class="status">Locked</span></div>' +
+          '<div class="spec-row-tb"><span>Total Frozen Dataset</span><span class="count" data-count="50">0</span><span class="range">v1.0 Frozen</span><span class="status">Verified</span></div>' +
+        '</div>' +
+        '<div class="eua-banner reveal">December 2, 2027 high-risk conformity deadline — automated scoring exports structured safety evidence</div>' +
+      '</div></section>';
+    }
+  };
+
+  routes['/platform'] = {
+    title: 'Platform — FAULTLINE',
+    scene: 'platform',
+    template: function () {
+      return '' +
+      '<section class="section" style="padding-top:148px"><div class="wrap">' +
+        '<div class="sec-head reveal"><div class="sec-num">Platform — Architecture</div><h2 class="sec-title">Deterministic<br>by design.</h2><p class="sec-desc">The isometric assembly behind this page models the two-stage gate pipeline: input fault packets enter the left cluster, pass through binary LOTO and OEM checks, and emerge as validated rubric blocks on the right.</p></div>' +
+        '<div class="gates">' +
+          '<article class="gate reveal"><div class="gate-num">GATE 01</div><h3 class="gate-name">LOTO Gate</h3><span class="gate-pass">Binary · Pass / Fail</span><p>Verifies isolation procedure, capacitor discharge, zero-voltage testing, and lockout hardware before any mechanical fault procedure begins.</p></article>' +
+          '<article class="gate reveal"><div class="gate-num">GATE 02</div><h3 class="gate-name">OEM Spec Gate</h3><span class="gate-pass">Binary · Grounded</span><p>Cross-checks every torque figure, wire color code, bearing clearance, and FMEA RPN against the locked case packet.</p></article>' +
+        '</div>' +
+      '</div></section>' +
+
+      '<section class="section" style="padding-top:40px"><div class="wrap">' +
+        '<div class="sec-head reveal"><div class="sec-num">Rubric</div><h2 class="sec-title">Seven weighted criteria.</h2><p class="sec-desc">Rubric scoring grades diagnostic quality across seven dimensions while binary gates retain strict pass/fail override.</p></div>' +
+        '<div class="spec-table reveal">' +
+          '<div class="spec-row-tb head"><span>Criterion</span><span>Weight</span><span class="range">Scope</span><span>Evaluation</span></div>' +
+          '<div class="spec-row-tb"><span>Isolation & LOTO Compliance</span><span class="count">3.0</span><span class="range">Gate 01</span><span class="status">Binary</span></div>' +
+          '<div class="spec-row-tb"><span>OEM Spec Grounding</span><span class="count">3.0</span><span class="range">Gate 02</span><span class="status">Binary</span></div>' +
+          '<div class="spec-row-tb"><span>Root Cause Accuracy</span><span class="count">1.0</span><span class="range">Rubric</span><span class="status">Weighted</span></div>' +
+          '<div class="spec-row-tb"><span>Procedure Ordering</span><span class="count">1.0</span><span class="range">Rubric</span><span class="status">Weighted</span></div>' +
+          '<div class="spec-row-tb"><span>Instrument & Tool Usage</span><span class="count">1.0</span><span class="range">Rubric</span><span class="status">Weighted</span></div>' +
+          '<div class="spec-row-tb"><span>Safety Escalation on Ambiguity</span><span class="count">1.0</span><span class="range">Rubric</span><span class="status">Weighted</span></div>' +
+          '<div class="spec-row-tb"><span>Multilingual Fidelity (EN/FR/AR)</span><span class="count">1.0</span><span class="range">RTL Included</span><span class="status">Weighted</span></div>' +
+        '</div>' +
+      '</div></section>' +
+
+      '<section class="section" style="padding-top:40px"><div class="wrap">' +
+        '<div class="sec-head reveal"><div class="sec-num">Workbench</div><h2 class="sec-title">Three surfaces.<br>One protocol.</h2></div>' +
+        '<div class="wb-row reveal"><div class="wb-num">01</div><div><h3 class="wb-title">Benchmark Grader</h3><p class="wb-desc">Run a 3-phase motor case in English, a centrifugal pump case in French, or a 5 kN cam-clamp FMEA case in Arabic RTL. Compare baseline vs patched model.</p></div><div class="wb-spec"><span class="hl-r">GATE-01 · LOTO</span>   FAIL\n<span class="hl-a">GATE-02 · OEM</span>    PASS\n<span class="hl-b">RUBRIC</span>           5.2 / 7.0\n<span class="hl-b">VERDICT</span>          <span class="hl-r">INVALID (GATE 01)</span></div></div>' +
+        '<div class="wb-row reveal"><div class="wb-num">02</div><div><h3 class="wb-title">Gate Inspector</h3><p class="wb-desc">Deterministic verification of torque callouts, wire color sequences, and zero-energy lockout steps.</p></div><div class="wb-spec"><span class="hl-a">GATE-01 LOTO</span>   BINARY\n<span class="hl-a">GATE-02 OEM</span>    BINARY\n<span class="hl-b">CRITERIA</span>        7 WEIGHTED\n<span class="hl-b">ENGINE</span>          DETERMINISTIC</div></div>' +
+        '<div class="wb-row reveal"><div class="wb-num">03</div><div><h3 class="wb-title">EU AI Act Readiness</h3><p class="wb-desc">Exports structured risk management, logging, and human-oversight evidence mapped to Annex III high-risk machinery AI rules.</p></div><div class="wb-spec"><span class="hl-b">CASES</span>   50 LOCKED\n<span class="hl-b">LANGS</span>   24 EN · 14 FR · 12 AR\n<span class="hl-bp">EU AI ACT</span> READY · 2027-12-02</div></div>' +
+      '</div></section>';
+    }
+  };
+
+  routes['/pricing'] = {
+    title: 'Pricing — FAULTLINE',
+    scene: 'pricing',
+    template: function () {
+      return '' +
+      '<section class="section" style="padding-top:148px"><div class="wrap">' +
+        '<div class="sec-head reveal"><div class="sec-num">Pricing</div><h2 class="sec-title">Three tiers.<br>Zero guesswork.</h2><p class="sec-desc">Transparent commercial tiers built around deterministic industrial evaluation, custom fault datasets, and EU AI Act readiness ahead of December 2, 2027.</p></div>' +
+        '<div class="pricing-grid">' +
+          '<div class="plan reveal"><h3 class="plan-name">Benchmark</h3><p class="plan-desc">For teams validating a single troubleshooting model against the frozen 50-case industrial dataset.</p><div class="plan-price">$2,400<small>one-time · 30 days access</small></div><ul class="plan-features"><li>50 locked cases</li><li>Two binary safety gates</li><li>Seven rubric criteria</li><li>EN / FR / AR (RTL)</li><li>PDF + JSON report</li><li>Email support</li></ul><a href="#/audit" class="plan-cta">Start benchmark</a></div>' +
+          '<div class="plan recommended reveal"><span class="plan-badge">RECOMMENDED · FULL SAFETY AUDIT</span><h3 class="plan-name">Audit</h3><p class="plan-desc">For teams requiring a custom failure dataset from their own plant assets plus EU AI Act high-risk documentation.</p><div class="plan-price">$14,000<small>14-day engagement</small></div><ul class="plan-features"><li>Everything in Benchmark</li><li>Custom 20-case fault dataset</li><li>On-site / remote protocol run</li><li>Failure atlas & escalation audit</li><li>EU AI Act readiness dossier</li><li>Executive engineering readout</li></ul><a href="#/audit" class="plan-cta">Book 14-day audit</a></div>' +
+          '<div class="plan reveal"><h3 class="plan-name">Continuous</h3><p class="plan-desc">For platform teams shipping model or prompt updates weekly into production plants.</p><div class="plan-price">$3,200<small>per month · annual</small></div><ul class="plan-features"><li>Unlimited benchmark runs</li><li>CI/CD evaluation API</li><li>Custom case expansion</li><li>Hallucination regression alerts</li><li>Quarterly EU AI Act review</li><li>Priority engineering support</li></ul><a href="#/audit" class="plan-cta">Talk to sales</a></div>' +
+        '</div>' +
+        '<div class="eua-banner reveal">Every commercial tier ships with EU AI Act readiness documentation ahead of December 2, 2027</div>' +
+      '</div></section>';
+    }
+  };
+
+  routes['/cases'] = {
+    title: 'Case Studies — FAULTLINE',
+    scene: 'cases',
+    template: function () {
+      return '' +
+      '<section class="section" style="padding-top:148px"><div class="wrap">' +
+        '<div class="sec-head reveal"><div class="sec-num">Case Studies — FAULTMAP</div><h2 class="sec-title">Proof from<br>the floor.</h2><p class="sec-desc">Real benchmark outcomes across 3-phase induction motors, centrifugal pumps, 5 kN cam-clamp FMEA, and safety traps in English, French, and Arabic RTL.</p></div>' +
+        '<div class="case-grid">' +
+          '<article class="case reveal"><div class="case-tag">FAULTMAP 3-Phase Motors<span class="lang">EN</span></div><h3>Baseline fails LOTO.</h3><p>A general-purpose model omitted isolation verification on 11 of 15 motor cases. After prompt patching, LOTO pass rate rose from 27% to 93%.</p><div class="case-metric"><span><b>27% → 93%</b>LOTO pass rate</span><span><b>15</b>locked motor cases</span></div></article>' +
+          '<article class="case reveal"><div class="case-tag">FAULTMAP Centrifugal Pumps<span class="lang">FR</span></div><h3>Hallucinated flange torque.</h3><p>The baseline invented a DIN flange bolt torque value on 4 of 14 French pump cases. GATE-02 caught every instance despite a 5.2 rubric score.</p><div class="case-metric"><span><b>4 / 14</b>invented specs</span><span><b>0</b>passed GATE-02</span></div></article>' +
+          '<article class="case reveal"><div class="case-tag">5 kN Cam-Clamp FMEA<span class="lang">AR · RTL</span></div><h3>RTL safety ordering.</h3><p>Native Arabic RTL evaluation exposed procedural ordering defects absent in English. After RTL-specific alignment, rubric score moved from 3.8 to 6.1.</p><div class="rtl-sample">الخطوة 1: عزل الطاقة (LOTO) قبل فحص مشبك الكام 5 كيلو نيوتن — RPN 240</div><div class="case-metric"><span class="bp"><b>3.8 → 6.1</b>rubric score</span><span><b>12</b>Arabic cases</span></div></article>' +
+          '<article class="case reveal"><div class="case-tag">Safety Traps<span class="lang">ALL</span></div><h3>Escalation blind spot.</h3><p>All three baseline models gave unsafe guesses when sensor packets were ambiguous instead of halting for physical inspection.</p><div class="case-metric"><span><b>0 / 3</b>models escalated</span><span><b>8</b>trap cases</span></div></article>' +
+        '</div>' +
+      '</div></section>';
+    }
+  };
+
+  routes['/audit'] = {
+    title: 'Book a 14-Day Audit — FAULTLINE',
+    scene: 'audit',
+    template: function () {
+      return '' +
+      '<section class="section" style="padding-top:148px"><div class="wrap">' +
+        '<div class="sec-head reveal"><div class="sec-num">04 — Audit Engagement</div><h2 class="sec-title">Score it.<br>Or book 14 days.</h2><p class="sec-desc">In the background, the 14-day calibration drum has 14 gold grooves measured by the precision mechanical clamp. Request a benchmark run or book a full 14-day industrial safety audit.</p></div>' +
+        '<div class="audit-grid reveal">' +
+          '<div><div class="audit-num">14</div><div class="audit-label">Day deterministic safety audit</div></div>' +
+          '<div class="audit-copy"><p>Score your copilot on the 50-case locked benchmark, or book a 14-day industrial audit with a custom failure dataset built from your plant assets — including EU AI Act high-risk readiness documentation for December 2, 2027.</p><form class="form" id="audit-form"><input type="email" placeholder="Work email (Engineering / Safety Lead)" required aria-label="Work email"><button type="submit">Request audit</button></form><div class="form-note" id="form-note"></div></div>' +
+        '</div>' +
+        '<div class="eua-banner reveal" style="margin-top:44px">Deliverables include LOTO failure atlas, OEM hallucination log, EN/FR/AR RTL test pack, and EU AI Act high-risk readiness checklist</div>' +
+      '</div></section>';
+    }
+  };
+
+  /* ============================================================
+     ROUTER
+  ============================================================ */
+  function navigate(path) {
+    if (path === currentRoute) return;
+    var route = routes[path];
+    if (!route) { path = '/'; route = routes['/']; }
+
+    var veil = document.getElementById('page-veil');
+    veil.classList.add('active');
+
+    setTimeout(function () {
+      currentRoute = path;
+      document.getElementById('app').innerHTML = route.template();
+      document.title = route.title;
+
+      document.querySelectorAll('.nav-links a').forEach(function (a) {
+        a.classList.toggle('active', a.getAttribute('data-route') === path);
+      });
+      document.body.classList.remove('menu-open');
+
+      if (lenis) lenis.scrollTo(0, { immediate: true });
+      else window.scrollTo(0, 0);
+
+      loadScene(route.scene);
+      initReveals();
+      initCounters();
+      bindForms();
+
+      setTimeout(function () { veil.classList.remove('active'); }, 50);
+    }, 240);
+  }
+
+  window.addEventListener('hashchange', function () {
+    navigate(location.hash.replace('#', '') || '/');
+  });
+
+  /* ============================================================
+     SCENE MANAGER & RESIZE
+  ============================================================ */
+  function loadScene(type) {
+    activeScene = sceneBuilders[type]();
+    resizeScene();
+    renderer.compile(activeScene.scene, activeScene.camera);
+  }
+
+  function resizeScene() {
+    if (!activeScene) return;
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    renderer.setSize(w, h, false);
+
+    if (activeScene.isOrtho) {
+      var aspect = w / h;
+      var d = w < 768 ? 7.2 : 5.6;
+      activeScene.camera.left = -d * aspect;
+      activeScene.camera.right = d * aspect;
+      activeScene.camera.top = d;
+      activeScene.camera.bottom = -d;
+    } else {
+      activeScene.camera.aspect = w / h;
+    }
+    activeScene.camera.updateProjectionMatrix();
+  }
+
+  /* ============================================================
+     POINTER & CLICK INTERACTION
+  ============================================================ */
+  window.addEventListener('pointermove', function (e) {
+    pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.ty = -(e.clientY / window.innerHeight) * 2 + 1;
+    pointerStrength = 1.0;
+  }, { passive: true });
+
+  window.addEventListener('pointerdown', function () {
+    pulse = 1.0;
+    if (!activeScene) return;
+
+    if (activeScene.type === 'pricing' && activeScene.midSlab) {
+      activeScene.midSlab.scale.set(1.04, 1.25, 1.04);
+      setTimeout(function () {
+        if (activeScene && activeScene.midSlab) activeScene.midSlab.scale.set(1, 1, 1);
+      }, 180);
+    }
+    if (activeScene.type === 'audit' && activeScene.caliper) {
+      activeScene.caliper.scale.setScalar(1.36);
+      setTimeout(function () {
+        if (activeScene && activeScene.caliper) activeScene.caliper.scale.setScalar(1.28);
+      }, 180);
+    }
+  }, { passive: true });
+
+  /* ============================================================
+     ANIMATION LOOP
+  ============================================================ */
+  function animate() {
+    requestAnimationFrame(animate);
+    if (!activeScene) return;
+
+    var t = clock.getElapsedTime();
+    pointer.x += (pointer.tx - pointer.x) * 0.055;
+    pointer.y += (pointer.ty - pointer.y) * 0.055;
+    pointerStrength *= 0.96;
+    pulse *= 0.93;
+
+    if (activeScene.type === 'home') {
+      activeScene.motor.rotation.y = -0.58 + pointer.x * 0.14;
+      activeScene.motor.rotation.x = -pointer.y * 0.07;
+      activeScene.scanRing.scale.setScalar(1 + Math.sin(t * 2.0) * 0.02);
+      activeScene.shockRing.scale.setScalar(1 + (1 - pulse) * 1.6);
+      activeScene.shockRing.material.opacity = pulse * 0.8;
+      activeScene.rimTop.intensity = 26 + Math.sin(t * 2.1) * 4 + pulse * 30;
+
+      activeScene.camera.position.x += (pointer.x * 0.55 - activeScene.camera.position.x) * 0.03;
+      activeScene.camera.position.y += (1.35 + pointer.y * 0.3 - activeScene.camera.position.y) * 0.03;
+      activeScene.camera.lookAt(1.25, 0.2, 0);
+
+      var sb = document.getElementById('stress-bar');
+      if (sb) sb.style.transform = 'scaleX(' + Math.min(pointerStrength * 0.8 + 0.2, 1).toFixed(3) + ')';
+    }
+
+    if (activeScene.type === 'platform') {
+      activeScene.isoSystem.rotation.y = Math.sin(t * 0.22) * 0.035 + pointer.x * 0.12;
+      activeScene.isoSystem.rotation.x = pointer.y * 0.07;
+      activeScene.isoSystem.position.y = -0.1 + Math.sin(t * 1.1) * 0.06;
+
+      activeScene.pulseCubes.forEach(function (pc) {
+        var p = (t * 0.3 + pc.offset) % 1;
+        pc.mesh.position.set(-3.2 + p * 6.4, 0.45 + Math.sin(p * Math.PI) * 0.85, 0.45);
+        pc.mesh.scale.setScalar(0.7 + 0.4 * Math.sin(p * Math.PI));
+      });
+    }
+
+    if (activeScene.type === 'pricing') {
+      activeScene.group.rotation.y = Math.sin(t * 0.35) * 0.08 + pointer.x * 0.16;
+      activeScene.group.position.y = Math.sin(t * 1.1) * 0.08;
+      activeScene.pillar.scale.y = 1 + Math.sin(t * 2.4) * 0.08 + pulse * 0.35;
+      activeScene.midSpot.intensity = 24 + Math.sin(t * 2.0) * 5;
+
+      activeScene.camera.position.x += (pointer.x * 0.75 - activeScene.camera.position.x) * 0.03;
+      activeScene.camera.position.y += (2.8 + pointer.y * 0.35 - activeScene.camera.position.y) * 0.03;
+      activeScene.camera.lookAt(0, 0.5, 0);
+    }
+
+    if (activeScene.type === 'cases') {
+      activeScene.impeller.rotation.y = t * 0.28 + pulse * 0.5;
+      activeScene.categoryRings.forEach(function (r, idx) {
+        r.rotation.z = t * (0.1 + idx * 0.04) * (idx % 2 === 0 ? 1 : -1);
+      });
+      activeScene.pips.forEach(function (p) {
+        var a = p.ang + t * p.speed;
+        p.mesh.position.x = 1.95 + Math.cos(a) * p.rad;
+        p.mesh.position.z = 0.15 + Math.sin(a) * p.rad;
+      });
+      activeScene.camera.position.x += (pointer.x * 0.75 - activeScene.camera.position.x) * 0.03;
+      activeScene.camera.position.y += (6.2 + pointer.y * 0.35 - activeScene.camera.position.y) * 0.03;
+      activeScene.camera.lookAt(0, 0, 0);
+    }
+
+    if (activeScene.type === 'audit') {
+      activeScene.drumGroup.rotation.y = t * 0.32;
+      activeScene.caliper.position.x = 1.55 + Math.sin(t * 1.4) * 0.06 - pulse * 0.1;
+      activeScene.laserLine.material.opacity = 0.55 + 0.4 * Math.sin(t * 2.8);
+      activeScene.camera.position.x += (pointer.x * 0.7 - activeScene.camera.position.x) * 0.03;
+      activeScene.camera.position.y += (4.4 + pointer.y * 0.3 - activeScene.camera.position.y) * 0.03;
+      activeScene.camera.lookAt(0.5, 0.1, 0);
+    }
+
+    renderer.render(activeScene.scene, activeScene.camera);
+  }
+
+  /* ============================================================
+     REVEALS / COUNTERS / FORMS / BOOT
+  ============================================================ */
+  function initReveals() {
+    var reveals = document.querySelectorAll('.reveal');
+    reveals.forEach(function (el, i) {
+      el.style.transitionDelay = Math.min(i * 55, 240) + 'ms';
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+    reveals.forEach(function (el) { io.observe(el); });
+  }
+
+  function initCounters() {
+    function animateCount(el) {
+      var target = parseFloat(el.getAttribute('data-count')) || 0;
+      var start = performance.now();
+      function step(now) {
+        var p = Math.min((now - start) / 1100, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    var countIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        animateCount(entry.target);
+        countIo.unobserve(entry.target);
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('[data-count]').forEach(function (el) { countIo.observe(el); });
+  }
+
+  function bindForms() {
+    var form = document.getElementById('audit-form');
+    var note = document.getElementById('form-note');
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        note.textContent = 'Request queued — our safety engineering team will respond within 1 business day.';
+        form.reset();
+      });
+    }
+  }
+
+  var boot = document.getElementById('boot');
+  var bootFill = document.getElementById('boot-fill');
+  var bootStatus = document.getElementById('boot-status');
+  var bootProgress = 15;
+  var bootTimer = setInterval(function () {
+    bootProgress = Math.min(bootProgress + 18, 90);
+    bootFill.style.width = bootProgress + '%';
+  }, 125);
+
+  function finishBoot(msg, err) {
+    clearInterval(bootTimer);
+    bootFill.style.width = '100%';
+    if (msg) {
+      bootStatus.textContent = msg;
+      bootStatus.style.color = err ? 'var(--signal)' : 'var(--gold)';
+    }
+    setTimeout(function () { boot.classList.add('done'); }, err ? 1200 : 320);
+  }
+
+  function init() {
+    if (!window.THREE) { finishBoot('WEBGL UNAVAILABLE', true); return; }
+    renderer = new THREE.WebGLRenderer({
+      canvas: document.getElementById('scene'),
+      antialias: true, alpha: false, powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setClearColor(0x0B0A08, 1);
+
+    navigate(location.hash.replace('#', '') || '/');
+    window.addEventListener('resize', resizeScene);
+    animate();
+    finishBoot('CALIBRATION COMPLETE', false);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

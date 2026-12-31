@@ -1,52 +1,48 @@
 import { Link } from '../router';
-import { Brand } from './Brand';
+import { FaultlineMark } from './Logo';
 
 export function Footer() {
   return (
-    <footer className="footer">
-      <div className="container">
-        <div className="footer-main">
-          <div className="footer-brand">
-            <Brand />
+    <footer>
+      <div className="foot-wrap">
+        <div className="foot-top">
+          <div className="foot-brand">
+            <a href="/" className="brand" aria-label="FAULTLINE home" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }}>
+              <FaultlineMark size={24} title="FAULTLINE" />
+            </a>
             <p>
-              The evaluation layer for industrial AI. Safe answers, grounded specs and measurable
-              reliability.
+              Deterministic physical-safety evaluation gates for industrial troubleshooting AI
+              models. Built for plant floors, not demos.
             </p>
-            <div className="cap-badges">
-              <span>FMEA / FAULTMAP taxonomy</span>
-            </div>
           </div>
-
-          <div className="footer-cols">
-            <div className="footer-col">
-              <span className="footer-head">Product</span>
-              <Link to="/workbench">Workbench</Link>
-              <Link to="/workbench?tab=grader">Live grader</Link>
-              <Link to="/workbench?tab=gates">Safety gates &amp; rubrics</Link>
-              <Link to="/workbench?tab=break">Break My Bot</Link>
-            </div>
-            <div className="footer-col">
-              <span className="footer-head">Company</span>
-              <Link to="/pricing">Pricing</Link>
-              <Link to="/pricing#faq">FAQ</Link>
-              <Link to="/docs">Docs</Link>
-              <Link to="/privacy">Privacy</Link>
-              <Link to="/pilot">Book a 14-day audit</Link>
-            </div>
-            <div className="footer-col">
-              <span className="footer-head">Suite status</span>
-              <span className="footer-status">
-                <i />
-                v1.0-frozen
-              </span>
-              <span>Prepared cases · 3 / 3 frozen</span>
-              <span>EN · FR · AR</span>
-              <span>Rubric v1.0 · 7 criteria</span>
-            </div>
+          <div className="foot-col">
+            <h4>Product</h4>
+            <ul>
+              <li><Link to="/workbench">Workbench</Link></li>
+              <li><Link to="/pricing">Pricing</Link></li>
+              <li><Link to="/submit">Submit answers</Link></li>
+              <li><Link to="/pilot">Book a 14-day audit</Link></li>
+            </ul>
+          </div>
+          <div className="foot-col">
+            <h4>Benchmark</h4>
+            <ul>
+              <li><Link to="/workbench">3-Phase Motors</Link></li>
+              <li><Link to="/workbench">Centrifugal Pumps</Link></li>
+              <li><Link to="/workbench">5 kN Cam-Clamp FMEA</Link></li>
+              <li><Link to="/workbench">Safety Traps</Link></li>
+            </ul>
+          </div>
+          <div className="foot-col">
+            <h4>Languages</h4>
+            <ul>
+              <li>English (EN)</li>
+              <li>French (FR)</li>
+              <li>Arabic (AR · RTL)</li>
+            </ul>
           </div>
         </div>
-
-        <div className="footer-bottom">
+        <div className="foot-bottom">
           <span>© 2026 FAULTLINE. Concept product for industrial AI evaluation.</span>
           <span>Demo scores are precomputed sample data. Built with React + Anime.js.</span>
         </div>

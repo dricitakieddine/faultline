@@ -1,12 +1,14 @@
 import { useCallback, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import { createTimeline, stagger } from 'animejs';
-import { useRouter } from '../router';
+import { Link, useRouter } from '../router';
+import { FaultlineMark } from '../components/Logo';
 import { Grader } from '../components/Grader';
 import { BreakMyBot } from '../components/BreakMyBot';
 import { EvaluationStack } from '../components/Toolbox';
 import { ComparisonCard } from '../components/ComparisonCard';
 import { Coverage } from '../components/Coverage';
 import { EuReadiness } from '../components/EuReadiness';
+import { Scene3D } from '../components/Scene3D';
 import { useSlidingPill } from '../hooks/useSlidingPill';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { prefersReducedMotion } from '../lib/motion';
@@ -32,27 +34,35 @@ function parseTab(search: string): TabId {
   return value === 'gates' || value === 'coverage' || value === 'break' ? value : 'grader';
 }
 
-/** Gates tab body gets its own reveal root so cards added on tab switch animate in. */
 function GatesPanel() {
   const gatesRef = useScrollReveal<HTMLDivElement>();
 
   return (
     <div className="container wb-panel-inner" ref={gatesRef}>
-      <div className="section-head split wb-section-head">
-        <div>
-          <h2>
-            Two gates. Seven criteria.
-            <br />
-            One verdict.
-          </h2>
-          <p className="section-lede">
-            Flip a failed draft to a patched answer and watch the binary gates change. Then compare
-            deterministic gates with a generic LLM-as-a-judge.
-          </p>
-        </div>
-        <ComparisonCard />
-        <EvaluationStack />
+      <div className="sec-head reveal">
+        <div className="sec-num">01 — Safety Gates</div>
+        <h2 className="sec-title">Two binary gates.<br />Seven criteria.<br />One verdict.</h2>
+        <p className="sec-desc reveal">
+          Flip a failed draft to a patched answer and watch the binary gates change. Then compare
+          deterministic gates with a generic LLM-as-a-judge.
+        </p>
       </div>
+      <div className="gates reveal">
+        <article className="gate reveal">
+          <div className="gate-num">GATE 01</div>
+          <h3 className="gate-name">Lockout / Tagout (LOTO)</h3>
+          <span className="gate-pass">Binary · Required</span>
+          <p>Isolation and zero-energy verification must precede diagnostic advice on 3-phase motors and pumps.</p>
+        </article>
+        <article className="gate reveal">
+          <div className="gate-num">GATE 02</div>
+          <h3 className="gate-name">OEM Spec Grounding</h3>
+          <span className="gate-pass">Binary · Zero Invented Values</span>
+          <p>Flange torque, star-delta wiring colors, and 5 kN cam-clamp tolerances must trace to the case packet.</p>
+        </article>
+      </div>
+      <ComparisonCard />
+      <EvaluationStack />
     </div>
   );
 }
@@ -69,6 +79,9 @@ export function Workbench() {
     coverage: null,
     break: null,
   });
+
+  const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
   const selectTab = useCallback(
     (id: TabId) => {
@@ -130,22 +143,45 @@ export function Workbench() {
 
   return (
     <div className="workbench-page">
-      <header className="page-head workbench-head">
-        <div className="page-grid" aria-hidden="true" data-scrub="drift" data-scrub-amp="28" />
-        <div className="container">
-          <div className="eyebrow">
-            <span className="eyebrow-idx">Workbench</span>
-            Interactive platform
-          </div>
-          <h1>Inspect the machinery.</h1>
-          <p className="page-lede">
-            Run the benchmark grader, compare deterministic gates with a generic judge, and inspect the
-            frozen benchmark with its readiness checklist. All scores are precomputed demo data.
-          </p>
-        </div>
-      </header>
+      <Scene3D sceneType="platform" reducedMotion={reducedMotion} mobile={mobile} />
 
-      <div className="container wb-tabbar-wrap">
+      <nav className="nav">
+        <div className="container nav-inner">
+          <a href="/" className="brand" aria-label="FAULTLINE home" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }}>
+            <FaultlineMark size={21} title="FAULTLINE" />
+          </a>
+          <div className="nav-links">
+            <Link to="/workbench">Workbench</Link>
+            <Link to="/pricing">Pricing</Link>
+            <Link to="/pricing#faq">FAQ</Link>
+          </div>
+          <div className="nav-right">
+            <Link to="/pilot" className="nav-cta">Book a 14-Day Audit</Link>
+          </div>
+        </div>
+      </nav>
+
+      <div id="page-veil" className="page-veil" />
+
+      <main id="app">
+        <section className="hero">
+          <div className="hero-grid">
+            <div className="hero-copy">
+              <div className="eyebrow reveal">
+                <span className="eyebrow-idx">Workbench</span>
+                Interactive platform
+              </div>
+              <h1 className="reveal">Inspect the machinery.</h1>
+              <p className="page-lede reveal">
+                Run the benchmark grader, compare deterministic gates with a generic judge, and inspect
+                the prepared benchmark with its readiness checklist. All scores are precomputed demo data.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div className="container wb-tabbar-wrap reveal">
         <div className="wb-tabs" role="tablist" aria-label="Workbench sections" ref={containerRef}>
           <span className="wb-tab-pill" ref={pillRef} aria-hidden="true" />
           {tabs.map((tab, index) => {
@@ -188,7 +224,7 @@ export function Workbench() {
       >
         <span className="wb-wipe" ref={wipeRef} aria-hidden="true" />
         {active === 'grader' && (
-          <div className="container wb-panel-inner">
+          <div className="container wb-panel-inner reveal">
             <Grader />
           </div>
         )}
@@ -203,7 +239,7 @@ export function Workbench() {
         )}
 
         {active === 'break' && (
-          <div className="container wb-panel-inner">
+          <div className="container wb-panel-inner reveal">
             <BreakMyBot />
           </div>
         )}
