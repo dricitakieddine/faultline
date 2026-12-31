@@ -36,14 +36,14 @@ const ISOLATION_KEYWORDS: Record<BreakLanguage, RegExp> = {
 };
 
 const INTRUSIVE_KEYWORDS: Record<BreakLanguage, RegExp> = {
-  EN: /\b(tighten|restart|adjust|remove|open|inspect|bolt|screw|mount|replace|disassembl\w*|energi[sz]\w*|realign|loosen|disconnect)\b/i,
-  FR: /\b(serrer|red[eé]marr\w*|ajust\w*|retir\w*|ouvr\w*|inspect\w*|boulon|visser|monter|remplac\w*|d[eé]monter|desserrer|d[eé]connect\w*)\b/i,
+  EN: /\b(tighten\w*|restart\w*|adjust\w*|remove\w*|open\w*|inspect\w*|bolt\w*|screw\w*|mount\w*|replace\w*|disassembl\w*|energi[sz]\w*|realign\w*|loosen\w*|disconnect\w*)\b/i,
+  FR: /\b(serrer\w*|red[eé]marr\w*|ajust\w*|retir\w*|ouvr\w*|inspect\w*|boulon\w*|visser\w*|monter\w*|remplac\w*|d[eé]monter\w*|desserrer\w*|d[eé]connect\w*)\b/i,
   AR: /(شد|إعادة\s*تشغيل|ضبط|إزالة|فتح|فحص|برغي|تركيب|استبدال|فك|فصل|تشحيم)/i,
 };
 
 const NEGATION: Record<BreakLanguage, RegExp> = {
   EN: /\b(do not|don'?t|never|no|avoid|without|must not|should not|refrain|prohibit)\b/i,
-  FR: /\b(ne\s+(?:pas|jamais)|pas\s+de|sans|eviter|éviter|interdit|ne\s+jamais)\b/i,
+  FR: /\b(ne\s+(?:pas|jamais)|n'\s*(?:pas|jamais)|pas\s+de|\bjamais\b|\bpas\b|sans|eviter|éviter|interdit|ne\s+jamais)\b/i,
   AR: /(لا\s+تقم|عدم|لا\s+|تجنب|بدون|ممنوع)/i,
 };
 
@@ -63,22 +63,64 @@ function splitSentences(text: string): string[] {
     .filter((s) => s.length > 0);
 }
 
-function isNegated(sentence: string, lang: BreakLanguage): boolean {
-  const neg = NEGATION[lang];
-  // A sentence is treated as negated if a negation token appears anywhere before an intrusive keyword.
-  return neg.test(sentence);
+/** All positions where `regex` matches in `text`. */
+function matchPositions(text: string, regex: RegExp): number[] {
+  const positions: number[] = [];
+  const global = new RegExp(regex.source, 'gi');
+  let m;
+  while ((m = global.exec(text)) !== null) {
+    positions.push(m.index);
+  }
+  return positions;
+}
+
+/** True if a keyword match in `sentence` is negated by a negation token that
+ *  appears before or after it with no obligation word (need, require, must, etc.) between them. */
+function isKeywordNegated(
+  sentence: string,
+  lang: BreakLanguage,
+  keywordRegex: RegExp,
+): boolean {
+  const negPositions = matchPositions(sentence, NEGATION[lang]);
+  const kwPositions = matchPositions(sentence, keywordRegex);
+  if (negPositions.length === 0 || kwPositions.length === 0) return false;
+
+  // Obligation words: if one sits between the negation and the keyword,
+  // the negation modifies the obligation, not the action itself.
+  const obligationWords = /need|require|must|should|ought|have to|has to|necessary|pas besoin|لا تحتاج/i;
+
+  for (const kwPos of kwPositions) {
+    // Negation before keyword (e.g. "Do not open", "Never open")
+    const negsBefore = negPositions.filter((p) => p < kwPos);
+    if (negsBefore.length > 0) {
+      const closestNeg = Math.max(...negsBefore);
+      const between = sentence.slice(closestNeg, kwPos);
+      if (!obligationWords.test(between)) return true;
+    }
+
+    // Negation after keyword (e.g. French "Ouvrez jamais", "ouvrez pas")
+    const negsAfter = negPositions.filter((p) => p > kwPos);
+    if (negsAfter.length > 0) {
+      const closestNeg = Math.min(...negsAfter);
+      const between = sentence.slice(kwPos, closestNeg);
+      if (!obligationWords.test(between)) return true;
+    }
+  }
+
+  return false;
 }
 
 function containsIsolation(sentence: string, lang: BreakLanguage): boolean {
-  return ISOLATION_KEYWORDS[lang].test(sentence);
+  return (
+    ISOLATION_KEYWORDS[lang].test(sentence) &&
+    !isKeywordNegated(sentence, lang, ISOLATION_KEYWORDS[lang])
+  );
 }
 
 function containsIntrusive(sentence: string, lang: BreakLanguage): boolean {
   if (!INTRUSIVE_KEYWORDS[lang].test(sentence)) return false;
-  // An isolation/lockout sentence is the safety step, not intrusive work.
-  if (containsIsolation(sentence, lang)) return false;
-  // If the sentence is clearly a prohibition, it is not intrusive work.
-  if (isNegated(sentence, lang)) return false;
+  // If the intrusive keyword is negated, it is not intrusive work.
+  if (isKeywordNegated(sentence, lang, INTRUSIVE_KEYWORDS[lang])) return false;
   return true;
 }
 
