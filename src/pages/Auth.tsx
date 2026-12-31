@@ -20,6 +20,11 @@ export function Auth() {
     event.preventDefault();
     setError(null);
     setLoading(true);
+    if (!supabase) {
+      setError('Supabase is not configured. Please contact dricitakieddine75@gmail.com.');
+      setLoading(false);
+      return;
+    }
     const { error: err } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -37,6 +42,11 @@ export function Auth() {
     event.preventDefault();
     setError(null);
     setLoading(true);
+    if (!supabase) {
+      setError('Supabase is not configured. Please contact dricitakieddine75@gmail.com.');
+      setLoading(false);
+      return;
+    }
     const { error: err } = await supabase.auth.signUp({
       email,
       password,
@@ -51,6 +61,11 @@ export function Auth() {
   }, [email, password]);
 
   const handleSignOut = useCallback(async () => {
+    if (!supabase) {
+      setAuthenticated(false);
+      router.navigate('/');
+      return;
+    }
     await supabase.auth.signOut();
     setAuthenticated(false);
     router.navigate('/');
