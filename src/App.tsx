@@ -12,6 +12,7 @@ import { Docs } from './pages/Docs';
 import { Privacy } from './pages/Privacy';
 import { NotFound } from './pages/NotFound';
 import { prefersReducedMotion } from './lib/motion';
+import { isSupabaseConfigured, redirectIfSupabaseMissing } from './lib/supabase-env';
 
 const pageTitles: Record<string, string> = {
   '/': 'FAULTLINE — Deterministic safety evals for industrial AI',
@@ -38,6 +39,15 @@ function Shell() {
   const { pathname, search, hash } = useRouter();
   const [dir] = useState<Dir>(readDir);
   const progressRef = useRef<HTMLSpanElement>(null);
+  const supabaseReady = isSupabaseConfigured();
+
+  // Redirect direct visits to /submit or /auth when Supabase is not configured.
+  useEffect(() => {
+    const redirected = redirectIfSupabaseMissing(pathname);
+    if (redirected) {
+      window.location.href = redirected;
+    }
+  }, [pathname]);
 
   useEffect(() => {
     document.documentElement.dir = dir;
@@ -83,8 +93,8 @@ function Shell() {
   else if (pathname === '/workbench') page = <Workbench />;
   else if (pathname === '/pricing') page = <PricingPage />;
   else if (pathname === '/pilot') page = <Pilot />;
-  else if (pathname === '/submit') page = <Submit />;
-  else if (pathname === '/auth') page = <Auth />;
+  else if (pathname === '/submit' && supabaseReady) page = <Submit />;
+  else if (pathname === '/auth' && supabaseReady) page = <Auth />;
   else if (pathname === '/docs') page = <Docs />;
   else if (pathname === '/privacy') page = <Privacy />;
   else page = <NotFound />;

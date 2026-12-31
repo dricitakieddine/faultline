@@ -1,7 +1,10 @@
 import { Link } from '../router';
 import { FaultlineMark } from './Logo';
+import { isSupabaseConfigured } from '../lib/supabase-env';
 
 export function Footer() {
+  const supabaseReady = isSupabaseConfigured();
+
   return (
     <footer>
       <div className="foot-wrap">
@@ -20,7 +23,7 @@ export function Footer() {
             <ul>
               <li><Link to="/workbench">Workbench</Link></li>
               <li><Link to="/pricing">Pricing</Link></li>
-              <li><Link to="/submit">Submit answers</Link></li>
+              {supabaseReady && <li><Link to="/submit">Submit answers</Link></li>}
               <li><Link to="/pilot">Book a 14-day audit</Link></li>
             </ul>
           </div>
