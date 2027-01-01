@@ -16,7 +16,7 @@ const items = [
     status: 'Export ready',
     icon: Clock,
     detail:
-      'Every graded run records the case ID, candidate version, gate outcomes, rubric points and failure tags. Team plans export CSV and JSON. Sovereign adds audit-log retention.',
+      'Every graded run records the case ID, candidate version, gate outcomes, rubric points and failure tags. Export-ready records support your compliance documentation.',
   },
   {
     index: '03',
