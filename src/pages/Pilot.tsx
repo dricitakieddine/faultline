@@ -122,9 +122,11 @@ const emptyValues: FormValues = {
 
 const WEB3FORMS_KEY = (import.meta.env.VITE_WEB3FORMS_KEY ?? '').trim();
 const FORM_ENDPOINT = 'https://api.web3forms.com/submit';
-
-// Mutable for testing: controls whether the form submits to Web3Forms
-export const env = { formReady: Boolean(WEB3FORMS_KEY) };
+const CONTACT_EMAIL = 'faultline.audit@gmail.com';
+export const env = {
+  formReady: Boolean(WEB3FORMS_KEY),
+  contactEmail: CONTACT_EMAIL,
+};
 
 type SubmittedRequest = {
   values: FormValues;
@@ -411,14 +413,24 @@ export function Pilot() {
       return;
     }
 
+    const formData = new FormData();
+    formData.append('access_key', WEB3FORMS_KEY);
+    formData.append('from_name', cleaned.company);
+    formData.append('email', cleaned.email);
+    formData.append('asset', cleaned.asset);
+    formData.append('languages', cleaned.languages.join(', '));
+    formData.append('deployment', cleaned.deployment);
+    formData.append('subject', 'FAULTLINE 14-day audit request');
+    formData.append('botcheck', '');
+
     setSending(true);
     setSubmitError(null);
     try {
-      const result = await submitFormData(cleaned, env.formReady);
-      if (result.error) {
+      const result = await submitFormData(formData);
+      if (!result.ok) {
         setSubmitError(result.error);
       } else {
-        setSubmitted({ values: cleaned, delivery: result.delivery });
+        setSubmitted({ values: cleaned, delivery: 'endpoint' });
       }
     } finally {
       setSending(false);
@@ -431,6 +443,8 @@ export function Pilot() {
   const deploymentLabel =
     deploymentOptions.find((item) => item.value === submittedValues?.deployment)?.label ??
     'Not selected';
+
+  const isProd = typeof import.meta.env !== 'undefined' && import.meta.env.PROD;
 
   return (
     <>
@@ -530,7 +544,9 @@ export function Pilot() {
                 <div className="form-demo-note" role="note">
                   {env.formReady
                     ? 'AUDIT INTAKE — requests are sent to the configured Web3Forms endpoint.'
-                    : 'Form not configured. Contact dricitakieddine75@gmail.com to request an audit.'}
+                    : isProd
+                      ? `Audit requests are temporarily unavailable. Email <a href="mailto:${env.contactEmail}">${env.contactEmail}</a>.`
+                      : 'Form not configured. Demo mode: submissions are not sent.'}
                 </div>
 
                 {submitted ? (
@@ -546,7 +562,7 @@ export function Pilot() {
                     <p>
                       {submitted.delivery === 'endpoint'
                         ? `Your audit request was delivered. We will reply to ${submitted.values.email} within one business day.`
-                        : `The submission endpoint is not configured. Please contact dricitakieddine75@gmail.com directly with your audit request.`}
+                        : `The submission endpoint is not configured. Please contact ${env.contactEmail} directly with your audit request.`}
                     </p>
                     <dl className="pilot-summary">
                       <div>
@@ -782,7 +798,7 @@ export function Pilot() {
                     <p className="pilot-form-foot">
                       {env.formReady
                         ? 'Sent to Web3Forms · not stored in this site'
-                        : 'Form not configured · contact dricitakieddine75@gmail.com'}{' '}
+                        : 'Form not configured · contact ' + env.contactEmail}{' '}
                       · <Globe size={12} /> EN / FR / AR
                     </p>
                   </form>
@@ -800,38 +816,19 @@ export function Pilot() {
 
 /** Core submission logic, exported for testing. */
 export async function submitFormData(
-  values: FormValues,
-  formReady: boolean,
-  fetchFn: typeof fetch = fetch
-): Promise<{ delivery: 'endpoint' | 'unavailable'; error: string | null }> {
-  if (!formReady) {
-    return { delivery: 'unavailable', error: null };
+  data: FormData
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!env.formReady) {
+    return { ok: false, error: 'unavailable' };
   }
 
   try {
-    const response = await fetchFn(FORM_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        access_key: WEB3FORMS_KEY,
-        from_name: values.company.trim(),
-        email: values.email.trim(),
-        asset: values.asset,
-        languages: values.languages.join(', '),
-        deployment: values.deployment,
-        subject: 'FAULTLINE 14-day audit request',
-        botcheck: '',
-      }),
-    });
-    if (!response.ok) {
-      throw new Error(`The form service returned status ${response.status}.`);
+    const res = await fetch(FORM_ENDPOINT, { method: 'POST', body: data });
+    if (!res.ok) {
+      return { ok: false, error: 'server_' + res.status };
     }
-    return { delivery: 'endpoint', error: null };
-  } catch (error) {
-    const detail =
-      error instanceof Error && error.message
-        ? error.message.replace(/\.?$/, '.')
-        : 'The form service could not be reached.';
-    return { delivery: 'endpoint', error: detail };
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'network' };
   }
 }
