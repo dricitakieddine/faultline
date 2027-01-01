@@ -26,6 +26,25 @@ If the repo name changes or you use a custom domain, update `base` in `vite.conf
   Open Graph / Twitter image tags. The Pages workflow sets it automatically to
   `https://<owner>.github.io/<repo>`.
 
+## Free tier setup
+
+These free-tier services are for future **server/scripts-only** integrations. Do not put
+provider secrets in browser code, prefix them with `VITE_`, or store them in a client-side
+`.env.local` file. Keep real credentials in a private server/scripts environment; never commit
+secrets. No email, database, or generative-AI integration is currently wired into the browser app.
+
+- **Email**: Brevo (9,000 emails/month) — <https://www.brevo.com/free/> or
+  Resend (3,000 emails/month) — <https://resend.com/free/>. Use `BREVO_API_KEY` or
+  `RESEND_API_KEY` only in server/scripts code.
+- **Database**: Neon Postgres (0.5 GB/project, 100 CU-hrs/month) — <https://neon.tech/pricing>.
+  Use `DATABASE_URL` only in server/scripts code.
+- **Generative AI**: Google AI Studio (Gemini Flash) —
+  <https://makersuite.google.com/app/apikey> or OpenRouter free models —
+  <https://openrouter.ai/models?free=true>. Use `GEMINI_API_KEY` or `OPENROUTER_API_KEY`
+  only in server/scripts code.
+
+See `.env.example` for placeholder names and free-tier links; it is not a file of real credentials.
+
 Example `.env.local`:
 
 ```bash

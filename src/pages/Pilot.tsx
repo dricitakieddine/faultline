@@ -122,7 +122,7 @@ const emptyValues: FormValues = {
 
 const WEB3FORMS_KEY = (import.meta.env.VITE_WEB3FORMS_KEY ?? '').trim();
 const FORM_ENDPOINT = 'https://api.web3forms.com/submit';
-const CONTACT_EMAIL = 'REPLACE_ME@example.com';
+const CONTACT_EMAIL = 'faultline.audit@gmail.com';
 export const env = {
   formReady: Boolean(WEB3FORMS_KEY),
   contactEmail: CONTACT_EMAIL,
