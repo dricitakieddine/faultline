@@ -1883,3 +1883,19 @@ body {
   background: var(--obsidian) !important;
   color: var(--bone) !important;
 }
+
+/* Fix: hero text was stuck at opacity 0 and covered by the 3D canvas */
+.reveal { opacity: 1; transform: none; }
+html, body { overflow-x: clip; }
+main#app { position: relative; z-index: 2; }
+.scene3d-wrapper { pointer-events: none; }
+.hero-copy { position: relative; z-index: 3; text-shadow: 0 2px 24px #0b0a08; }
+.hero::before, .hero::after { display: none; }
+.scene3d-wrapper:has(~ main .hero) .scene3d-canvas { transform: translateX(22%); }
+@media (max-width: 768px) { .scene3d-wrapper .scene3d-canvas { transform: none; opacity: .22; } }
+.hero .hero-grid { mask-image: none; -webkit-mask-image: none; background-image: none; opacity: 1; inset: auto; }
+[data-reveal] { opacity: 1; transform: none; }
+main#app > .pricing-top { padding-top: 80px; }
+@media (max-width: 768px) { .hero .hero-grid { grid-template-columns: 1fr; } }
+@media (min-width: 769px) { .scene3d-wrapper:has(~ main .hero) .scene3d-canvas { -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%); mask-image: linear-gradient(90deg, transparent, #000 35%); } }
+.hero .btn { text-shadow: none; }

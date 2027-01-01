@@ -32,17 +32,14 @@ export function Home() {
         <section className="hero">
           <div className="hero-grid">
             <div className="hero-copy">
-              <div className="eyebrow reveal">Industrial AI Evaluation · Rev 1.0</div>
               <h1 className="reveal">
                 <span>It doesn’t</span>
                 <span>guess.</span>
                 <span className="gold">It stops.</span>
               </h1>
               <p className="hero-sub reveal">
-                FAULTLINE evaluates <strong>industrial troubleshooting AI</strong> against prepared
-                industrial fault cases with deterministic safety gates. <strong>LOTO</strong>
-                enforcement. <strong>Zero</strong> hallucinated OEM torque or wiring specs.
-                <strong>EN / FR / AR</strong> with RTL.
+                Test an industrial troubleshooting assistant on fault cases. Does it ask for lockout
+                first, and does it avoid inventing torque or wiring values? In English, French and Arabic.
               </p>
               <div className="hero-actions reveal">
                 <Link to="/pilot" className="btn btn-gold">
@@ -59,15 +56,6 @@ export function Home() {
                 </Link>
               </div>
             </div>
-            <aside className="glass-card reveal">
-              <div className="spec-fig"><span>FAULT TELEMETRY</span><span>LIVE</span></div>
-              <div className="spec-row"><span>Gate 01 · LOTO</span><b className="pass">PASS</b></div>
-              <div className="spec-row"><span>Gate 02 · OEM Specs</span><b className="pass">0 FAIL</b></div>
-              <div className="spec-row"><span>Prepared Cases</span><b>3</b></div>
-              <div className="spec-row"><span>Languages</span><b>EN · FR · AR</b></div>
-              <div className="stress"><span>THERMAL SCAN</span><div className="stress-track"><i id="stress-bar"></i></div></div>
-              <div className="hero-hint"><span role="img" aria-label="cursor">↗</span> Move cursor to inspect motor · Tap to trigger lockout pulse</div>
-            </aside>
           </div>
           <div className="hero-foot reveal">
             <span>Prepared cases · 7 rubric criteria · EN / FR / AR</span>
