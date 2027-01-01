@@ -21,7 +21,7 @@ export function Auth() {
     setError(null);
     setLoading(true);
     if (!supabase) {
-      setError('Supabase is not configured. Please contact dricitakieddine75@gmail.com.');
+      setError('Supabase is not configured. Please contact REPLACE_ME@example.com.');
       setLoading(false);
       return;
     }
@@ -43,7 +43,7 @@ export function Auth() {
     setError(null);
     setLoading(true);
     if (!supabase) {
-      setError('Supabase is not configured. Please contact dricitakieddine75@gmail.com.');
+      setError('Supabase is not configured. Please contact REPLACE_ME@example.com.');
       setLoading(false);
       return;
     }
