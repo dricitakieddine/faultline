@@ -1,92 +1,70 @@
 import { Link } from '../router';
-import { FaultlineMark } from '../components/Logo';
-import { Scene3D } from '../components/Scene3D';
+import { SiteHeader } from '../components/SiteHeader';
+import './home.css';
+
+const CONTACT_EMAIL = 'faultline.audit@gmail.com';
 
 export function Privacy() {
-  const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mobile = typeof window !== 'undefined' && window.innerWidth < 768;
-
   return (
-    <>
-      <Scene3D sceneType="platform" reducedMotion={reducedMotion} mobile={mobile} />
-
-      <nav className="nav">
-        <div className="container nav-inner">
-          <a href="/" className="brand" aria-label="FAULTLINE home" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }}>
-            <FaultlineMark size={21} title="FAULTLINE" />
-          </a>
-          <div className="nav-links">
-            <Link to="/workbench">Workbench</Link>
-            <Link to="/pricing">Pricing</Link>
-            <Link to="/pricing#faq">FAQ</Link>
-          </div>
-          <div className="nav-right">
-            <Link to="/pilot" className="nav-cta">Book a 14-Day Audit</Link>
-          </div>
-        </div>
-      </nav>
-
-      <div id="page-veil" className="page-veil" />
-
-      <main id="app">
+    <div className="hm hm-privacy">
+      <SiteHeader />
+      <main>
         <section className="hero">
           <div className="hero-grid">
             <div className="hero-copy">
-              <div className="eyebrow reveal">
-                <span className="eyebrow-idx">Privacy</span>
-                Data handling
-              </div>
-              <h1 className="reveal">Privacy policy.</h1>
-              <p className="page-lede reveal">
-                The public demo runs entirely in your browser. No audit data, case inputs or model
-                outputs are sent to a server by this site.
+              <div className="eyebrow"><span className="eyebrow-idx">Privacy</span>Data handling</div>
+              <h1>Privacy policy.</h1>
+              <p className="page-lede">
+                The interactive demo runs in your browser. When you submit the pilot intake form,
+                the information you provide is sent to Web3Forms to deliver your request.
               </p>
             </div>
           </div>
         </section>
 
-        <section className="section reveal" style={{ paddingBlock: '40px' }}>
+        <section className="section" style={{ paddingBlock: '40px' }}>
           <div className="wrap">
-            <div className="sec-head reveal">
-              <div className="sec-num">What we collect</div>
-              <h2 className="sec-title">Data collection</h2>
+            <div className="sec-head">
+              <div className="sec-num">Pilot form</div>
+              <h2 className="sec-title">Information sent to Web3Forms</h2>
             </div>
-            <p className="sec-desc reveal">
-              The public demo collects no personal data during normal browsing. If you submit the
-              audit intake form on the pilot page and a Web3Forms access key is configured, the
-              submitted fields (company, email, asset class, languages, deployment preference) are
-              delivered to Web3Forms under their own privacy policy. Without a configured key, the
-              form stays in local demo mode and nothing is sent or stored.
+            <p className="sec-desc">
+              The pilot intake sends the company name, work email, selected asset class, languages,
+              deployment preference and request subject to Web3Forms using a configured access key.
+              Web3Forms processes the submission under its own privacy policy. The site does not
+              store submissions in its own database.
             </p>
           </div>
         </section>
 
-        <section className="section reveal" style={{ paddingBlock: '40px' }}>
+        <section className="section" style={{ paddingBlock: '40px' }}>
           <div className="wrap">
-            <div className="sec-head reveal">
-              <div className="sec-num">Cookies</div>
-              <h2 className="sec-title">Cookies and storage</h2>
+            <div className="sec-head">
+              <div className="sec-num">Browser storage</div>
+              <h2 className="sec-title">Cookies and preferences</h2>
             </div>
-            <p className="sec-desc reveal">
-              Only a local preference for layout direction (LTR/RTL) is stored in your browser. No
-              tracking cookies are set by this site.
+            <p className="sec-desc">
+              The site stores a local preference for layout direction (LTR/RTL) in your browser.
+              The client-side demo uses prepared examples; it does not call a live model.
             </p>
           </div>
         </section>
 
-        <section className="section reveal" style={{ paddingBlock: '40px' }}>
+        <section className="section" style={{ paddingBlock: '40px' }}>
           <div className="wrap">
-            <div className="sec-head reveal">
-              <div className="sec-num">Contact</div>
-              <h2 className="sec-title">Questions</h2>
+            <div className="sec-head">
+              <div className="sec-num">Requests</div>
+              <h2 className="sec-title">Questions or deletion requests</h2>
             </div>
-            <p className="sec-desc reveal">
-              Questions about data handling: use the audit intake form on the{' '}
-              <Link to="/pilot">pilot page</Link>.
+            <p className="sec-desc">
+              To request deletion of a pilot form submission or ask about your information, email{' '}
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. You can also contact Web3Forms
+              about information it processes under its own privacy policy. See the{' '}
+              <Link to="/pilot">pilot page</Link> for the intake form.
             </p>
           </div>
         </section>
       </main>
-    </>
+    </div>
   );
 }

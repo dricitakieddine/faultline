@@ -1,14 +1,14 @@
 import { useCallback, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import { createTimeline, stagger } from 'animejs';
-import { Link, useRouter } from '../router';
-import { FaultlineMark } from '../components/Logo';
+import { useRouter } from '../router';
+import { SiteHeader } from '../components/SiteHeader';
 import { Grader } from '../components/Grader';
 import { BreakMyBot } from '../components/BreakMyBot';
 import { EvaluationStack } from '../components/Toolbox';
 import { ComparisonCard } from '../components/ComparisonCard';
 import { Coverage } from '../components/Coverage';
 import { EuReadiness } from '../components/EuReadiness';
-import { Scene3D } from '../components/Scene3D';
+import './home.css';
 import { useSlidingPill } from '../hooks/useSlidingPill';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { prefersReducedMotion } from '../lib/motion';
@@ -23,7 +23,7 @@ const tabs: {
   short: string;
   icon: typeof FileText;
 }[] = [
-  { id: 'grader', index: '01', label: 'Benchmark Grader (Demo)', short: 'Grader', icon: FileText },
+  { id: 'grader', index: '01', label: 'Demo Grader (precomputed examples)', short: 'Grader', icon: FileText },
   { id: 'gates', index: '02', label: 'Safety Gates & Rubrics', short: 'Gates', icon: Shield },
   { id: 'coverage', index: '03', label: 'Coverage', short: 'Coverage', icon: Gauge },
   { id: 'break', index: '04', label: 'Break My Bot', short: 'Break', icon: Shield },
@@ -79,9 +79,6 @@ export function Workbench() {
     coverage: null,
     break: null,
   });
-
-  const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
   const selectTab = useCallback(
     (id: TabId) => {
@@ -142,24 +139,8 @@ export function Workbench() {
   };
 
   return (
-    <div className="workbench-page">
-      <Scene3D sceneType="platform" reducedMotion={reducedMotion} mobile={mobile} />
-
-      <nav className="nav">
-        <div className="container nav-inner">
-          <a href="/" className="brand" aria-label="FAULTLINE home" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }}>
-            <FaultlineMark size={21} title="FAULTLINE" />
-          </a>
-          <div className="nav-links">
-            <Link to="/workbench">Workbench</Link>
-            <Link to="/pricing">Pricing</Link>
-            <Link to="/pricing#faq">FAQ</Link>
-          </div>
-          <div className="nav-right">
-            <Link to="/pilot" className="nav-cta">Book a 14-Day Audit</Link>
-          </div>
-        </div>
-      </nav>
+    <div className="hm hm-workbench workbench-page">
+      <SiteHeader />
 
       <div id="page-veil" className="page-veil" />
 

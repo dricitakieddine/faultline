@@ -14,8 +14,8 @@ export function Footer() {
               <FaultlineMark size={24} title="FAULTLINE" />
             </a>
             <p>
-              Deterministic physical-safety evaluation gates for industrial troubleshooting AI
-              models. Built for plant floors, not demos.
+              Interactive examples of deterministic safety gates for industrial troubleshooting AI.
+              Demo scores are precomputed; this is testing, not safety certification.
             </p>
           </div>
           <div className="foot-col">

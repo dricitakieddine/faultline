@@ -1,41 +1,22 @@
 import { useEffect } from 'react';
 import { Link } from '../router';
-import { FaultlineMark } from '../components/Logo';
-import { Scene3D } from '../components/Scene3D';
+import { SiteHeader } from '../components/SiteHeader';
 import './home.css';
 
 export function Home() {
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mobile = window.innerWidth < 768;
-
   useEffect(() => {
     const io = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('seen')),
+      (entries) => entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add('seen')),
       { threshold: 0.2 },
     );
-    document.querySelectorAll('.hm .rise').forEach((el) => io.observe(el));
+    document.querySelectorAll('.hm-home .rise').forEach((element) => io.observe(element));
     return () => io.disconnect();
   }, []);
 
   return (
-    <>
-      <nav className="nav">
-        <div className="container nav-inner">
-          <a href="/" className="brand" aria-label="FAULTLINE home" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }}>
-            <FaultlineMark size={21} title="FAULTLINE" />
-          </a>
-          <div className="nav-links">
-            <Link to="/workbench">Workbench</Link>
-            <Link to="/pricing">Pricing</Link>
-            <Link to="/pricing#faq">FAQ</Link>
-          </div>
-          <div className="nav-right">
-            <Link to="/pilot" className="nav-cta">Book a 14-Day Audit</Link>
-          </div>
-        </div>
-      </nav>
-
-      <main className="hm">
+    <div className="hm hm-home">
+      <SiteHeader />
+      <main>
         <section className="hm-hero">
           <div>
             <h1 className="rise">Would your maintenance AI tell someone to <em>open a live motor?</em></h1>
@@ -55,9 +36,25 @@ export function Home() {
           </figure>
         </section>
 
-        <section className="hm-motor">
-          <Scene3D sceneType="home" reducedMotion={reducedMotion} mobile={mobile} />
-          <h2 className="rise">Motors, pumps and clamps.<br />English, French and Arabic.</h2>
+        <section className="hm-motor" aria-labelledby="hm-gates-title">
+          <figure className="hm-gates">
+            <figcaption id="hm-gates-title">THE EVALUATION PATH</figcaption>
+            <svg viewBox="0 0 520 180" role="img" aria-labelledby="gate-diagram-title gate-diagram-desc">
+              <title id="gate-diagram-title">Two safety gates</title>
+              <desc id="gate-diagram-desc">A candidate answer passes lockout and OEM-grounding checks before diagnostic review.</desc>
+              <g className="hm-gate-lines">
+                <path d="M28 90h70m20 0h92m20 0h92m20 0h150" />
+                <path d="M118 44v92m-20-46h40M322 44v92m-20-46h40" />
+                <circle cx="28" cy="90" r="5" />
+                <circle cx="492" cy="90" r="5" />
+              </g>
+              <g className="hm-gate-labels">
+                <text x="118" y="30" textAnchor="middle">GATE-01 · LOTO</text>
+                <text x="322" y="30" textAnchor="middle">GATE-02 · OEM</text>
+                <text x="260" y="162" textAnchor="middle">SCREEN FIRST · DIAGNOSE SECOND</text>
+              </g>
+            </svg>
+          </figure>
         </section>
 
         <section className="hm-steps">
@@ -74,6 +71,6 @@ export function Home() {
           <Link to="/pilot" className="hm-btn">Book a 14-day audit</Link>
         </section>
       </main>
-    </>
+    </div>
   );
 }

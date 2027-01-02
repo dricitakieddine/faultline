@@ -2,7 +2,8 @@ import { useState, useCallback } from 'react';
 import { Link, useRouter } from '../router';
 import { supabase } from '../lib/supabase';
 import { FaultlineMark } from '../components/Logo';
-import { Scene3D } from '../components/Scene3D';
+import { SiteHeader } from '../components/SiteHeader';
+import './home.css';
 
 export function Auth() {
   const router = useRouter();
@@ -12,9 +13,6 @@ export function Auth() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [authenticated, setAuthenticated] = useState(false);
-
-  const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
   const handleSignIn = useCallback(async (event: React.FormEvent) => {
     event.preventDefault();
@@ -74,24 +72,8 @@ export function Auth() {
   useState; // keep hook order stable
 
   return (
-    <>
-      <Scene3D sceneType="platform" reducedMotion={reducedMotion} mobile={mobile} />
-
-      <nav className="nav">
-        <div className="container nav-inner">
-          <a href="/" className="brand" aria-label="FAULTLINE home" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }}>
-            <FaultlineMark size={21} title="FAULTLINE" />
-          </a>
-          <div className="nav-links">
-            <Link to="/workbench">Workbench</Link>
-            <Link to="/pricing">Pricing</Link>
-            <Link to="/pricing#faq">FAQ</Link>
-          </div>
-          <div className="nav-right">
-            <Link to="/pilot" className="nav-cta">Book a 14-Day Audit</Link>
-          </div>
-        </div>
-      </nav>
+    <div className="hm hm-auth">
+      <SiteHeader />
 
       <div id="page-veil" className="page-veil" />
 
@@ -163,6 +145,6 @@ export function Auth() {
           )}
         </div>
       </main>
-    </>
+    </div>
   );
 }

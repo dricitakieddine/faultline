@@ -4,35 +4,35 @@ import { Check, Clock, FileText, Gauge, Shield } from './Icons';
 const items = [
   {
     index: '01',
-    title: 'Technical documentation',
-    status: 'Mapped to workflow',
+    title: 'Prepared test materials',
+    status: 'Demo examples',
     icon: FileText,
     detail:
-      'Rubric v1.0, locked case files, gate logic and score definitions give your team the raw material for a technical file. Export it and attach it to your AI system documentation.',
+      'The demo shows prepared fault cases, gate logic, rubric criteria and score definitions. These screens are not a technical file or a compliance export.',
   },
   {
     index: '02',
-    title: 'Automatic logging',
-    status: 'Export ready',
+    title: 'Results in this session',
+    status: 'Not stored',
     icon: Clock,
     detail:
-      'Every graded run records the case ID, candidate version, gate outcomes, rubric points and failure tags. Export-ready records support your compliance documentation.',
+      'The browser demo calculates gate outcomes, rubric points and failure tags for the displayed examples. Results are not automatically logged or saved by the site.',
   },
   {
     index: '03',
-    title: 'Human oversight',
-    status: 'Human in the loop',
+    title: 'Review support',
+    status: 'Human review needed',
     icon: Shield,
     detail:
-      'Binary safety gates hold unsafe answers for a human reviewer and show exactly why the response was blocked, so oversight stays practical on the shop floor.',
+      'The example interface highlights gate failures and their reasons for review. It does not enforce an operational hold or replace a qualified human decision.',
   },
   {
     index: '04',
-    title: 'Accuracy & robustness',
-    status: 'Frozen suite',
+    title: 'Prepared examples',
+    status: 'Demo scope',
     icon: Gauge,
     detail:
-      'Locked cases cover motors, pumps, the 5 kN cam-clamp FMEA and adversarial safety traps in EN, FR and AR, with failure tags that expose weak spots over time.',
+      'The demo includes prepared motor, pump and cam-clamp examples in English, French and Arabic. It does not establish performance on other assets or systems.',
   },
 ];
 
@@ -45,18 +45,14 @@ export function EuReadiness() {
         <div className="section-head split">
           <div>
             <div className="eyebrow">
-              <span className="eyebrow-idx">(Checklist)</span>
-              Readiness checklist
+              <span className="eyebrow-idx">(Demo)</span>
+              Workflow scope
             </div>
-            <h2 id="readiness-title">
-              What the workflow
-              <br />
-              gives your team.
-            </h2>
+            <h2 id="readiness-title">What the demo covers.</h2>
           </div>
           <p className="section-lede">
-            A compact checklist for teams building maintenance copilots, field assistants and other
-            industrial AI. <strong>FAULTLINE is a readiness workflow, not a certification.</strong>
+            FAULTLINE demonstrates evaluation workflows with prepared examples. It is not a legal,
+            regulatory or safety certification.
           </p>
         </div>
 
@@ -72,9 +68,7 @@ export function EuReadiness() {
                     {item.status}
                   </span>
                 </div>
-                <span className="eu-icon">
-                  <Icon size={19} />
-                </span>
+                <span className="eu-icon"><Icon size={19} /></span>
                 <h3>{item.title}</h3>
                 <p>{item.detail}</p>
               </article>
@@ -83,8 +77,8 @@ export function EuReadiness() {
         </div>
 
         <p className="eu-note" data-reveal>
-          This checklist maps the FAULTLINE workflow to documentation, logging, oversight and
-          accuracy needs. Confirm scope and evidence with your compliance or legal team.
+          Confirm pilot scope, evidence and any compliance requirements with your own engineering,
+          legal and safety teams.
         </p>
       </div>
     </section>

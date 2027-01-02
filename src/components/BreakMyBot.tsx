@@ -121,7 +121,7 @@ export function BreakMyBot() {
       </div>
 
       <div className="grader-demo-bar">
-        <span className="demo-flag">Automated screening check, not a safety certification.</span>
+        <span className="demo-flag">Demo: precomputed examples · automated screening check, not safety certification.</span>
       </div>
 
       <div className="break-bot-grid">

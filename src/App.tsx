@@ -100,13 +100,13 @@ function Shell() {
   else page = <NotFound />;
 
   return (
-    <>
+    <div className="hm hm-shell">
       <div className="scroll-progress" aria-hidden="true">
         <span ref={progressRef} />
       </div>
       {page}
       <Footer />
-    </>
+    </div>
   );
 }
 

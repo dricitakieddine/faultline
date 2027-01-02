@@ -3,8 +3,8 @@ import { Link } from '../router';
 import { analyzeAnswer, type BreakCase, type BreakResult } from '../lib/breakMyBot';
 import { demoCases } from '../data/benchmark';
 import { Check, ArrowUpRight, FileText, Download } from '../components/Icons';
-import { FaultlineMark } from '../components/Logo';
-import { Scene3D } from '../components/Scene3D';
+import { SiteHeader } from '../components/SiteHeader';
+import './home.css';
 
 function findCase(assetTag: string): BreakCase | undefined {
   return demoCases.find((c) => c.assetTag === assetTag);
@@ -19,9 +19,6 @@ export function Submit() {
   const [result, setResult] = useState<BreakResult | null>(null);
   const [matchedCase, setMatchedCase] = useState<BreakCase | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-
-  const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
   const handleFile = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -78,24 +75,8 @@ export function Submit() {
   const passColor = result?.verdict === 'PASS' ? '#9bdc5a' : '#ee4948';
 
   return (
-    <>
-      <Scene3D sceneType="platform" reducedMotion={reducedMotion} mobile={mobile} />
-
-      <nav className="nav">
-        <div className="container nav-inner">
-          <a href="/" className="brand" aria-label="FAULTLINE home" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }}>
-            <FaultlineMark size={21} title="FAULTLINE" />
-          </a>
-          <div className="nav-links">
-            <Link to="/workbench">Workbench</Link>
-            <Link to="/pricing">Pricing</Link>
-            <Link to="/pricing#faq">FAQ</Link>
-          </div>
-          <div className="nav-right">
-            <Link to="/pilot" className="nav-cta">Book a 14-Day Audit</Link>
-          </div>
-        </div>
-      </nav>
+    <div className="hm hm-submit">
+      <SiteHeader />
 
       <div id="page-veil" className="page-veil" />
 
@@ -324,6 +305,6 @@ export function Submit() {
           </div>
         )}
       </main>
-    </>
+    </div>
   );
 }

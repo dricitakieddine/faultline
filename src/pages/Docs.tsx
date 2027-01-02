@@ -1,34 +1,11 @@
-import { Link } from '../router';
-import { FaultlineMark } from '../components/Logo';
-import { Scene3D } from '../components/Scene3D';
+import { SiteHeader } from '../components/SiteHeader';
+import './home.css';
 
 export function Docs() {
-  const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mobile = typeof window !== 'undefined' && window.innerWidth < 768;
-
   return (
-    <>
-      <Scene3D sceneType="platform" reducedMotion={reducedMotion} mobile={mobile} />
-
-      <nav className="nav">
-        <div className="container nav-inner">
-          <a href="/" className="brand" aria-label="FAULTLINE home" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }}>
-            <FaultlineMark size={21} title="FAULTLINE" />
-          </a>
-          <div className="nav-links">
-            <Link to="/workbench">Workbench</Link>
-            <Link to="/pricing">Pricing</Link>
-            <Link to="/pricing#faq">FAQ</Link>
-          </div>
-          <div className="nav-right">
-            <Link to="/pilot" className="nav-cta">Book a 14-Day Audit</Link>
-          </div>
-        </div>
-      </nav>
-
-      <div id="page-veil" className="page-veil" />
-
-      <main id="app">
+    <div className="hm hm-docs">
+      <SiteHeader />
+      <main>
         <section className="hero">
           <div className="hero-grid">
             <div className="hero-copy">
@@ -114,11 +91,11 @@ export function Docs() {
               <li>Scores are precomputed demo data for the prepared suite; no live model is called.</li>
               <li>Break My Bot is an automated screening check, not a safety certification.</li>
               <li>FAULTLINE is a readiness workflow, not legal certification.</li>
-              <li>Unbuilt features (SSO, air-gapped deployment, exports, pasted-output plans) are marked Planned.</li>
+              <li>The public demo uses prepared examples and does not provide private deployments or account-level exports.</li>
             </ul>
           </div>
         </section>
       </main>
-    </>
+    </div>
   );
 }
