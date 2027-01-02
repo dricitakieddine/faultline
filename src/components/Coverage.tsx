@@ -27,7 +27,7 @@ function MotorSchematic() {
       className="dwg"
       viewBox="0 0 720 440"
       role="img"
-      aria-label="Technical line drawing of a three-phase induction motor with fault call-outs for stator winding, VFD feed, drive-end bearing and soft foot."
+      aria-label="Technical line drawing of a 3-phase induction motor with fault call-outs for stator winding, VFD feed, drive-end bearing and soft foot."
     >
       <defs>
         <pattern id="dwgGrid" width="24" height="24" patternUnits="userSpaceOnUse">

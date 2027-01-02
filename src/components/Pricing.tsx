@@ -49,8 +49,8 @@ const faqs = [
     a: 'Prepared cases are written in industrial Arabic. CRIT-07 checks register, terminology and RTL structure, and CRIT-06 catches untranslated fragments with the mixed_language tag. The workbench shows the Arabic case in RTL, and the AR toggle mirrors the whole interface.',
   },
   {
-    q: 'What does an audit export contain?',
-    a: 'Every graded run records the case ID, candidate version, gate outcomes, rubric points, failure tags, JSON validity and a timestamp. CSV and JSON exports are discussed during the pilot.',
+    q: 'What does the audit report cover?',
+    a: 'The audit scope describes a pass/fail report with safety-gate outcomes, diagnosis findings and failure tags for the agreed cases. CSV/JSON audit export is not currently available in the public demo.'
   },
 ];
 
@@ -223,8 +223,8 @@ export function Faq() {
             answered.
           </h2>
           <p>
-            Data sovereignty, Arabic RTL support, audit exports and how a pilot starts. What the
-            suite does, and what it does not do.
+            Demo scoring, Arabic RTL support, pilot scope and what the current workflow does—and
+            does not—provide.
           </p>
         </div>
 

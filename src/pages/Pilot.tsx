@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link } from '../router';
-import { AnimatedNumber } from '../components/AnimatedNumber';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { prefersReducedMotion } from '../lib/motion';
 import {
@@ -15,8 +14,8 @@ import {
   Shield,
 } from '../components/Icons';
 import { createTimeline, stagger } from 'animejs';
-import { FaultlineMark } from '../components/Logo';
-import { Scene3D } from '../components/Scene3D';
+import { SiteHeader } from '../components/SiteHeader';
+import './home.css';
 
 const formatUsd = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
 
@@ -200,13 +199,7 @@ function CostEstimator() {
             <label htmlFor="pilot-tickets">
               <span>Monthly LLM tickets or answers reviewed</span>
               <strong>
-                <AnimatedNumber
-                  value={tickets}
-                  from={40}
-                  format={formatInt}
-                  duration={260}
-                  ease="out(5)"
-                />
+                {formatInt(tickets)}
               </strong>
             </label>
             <input
@@ -231,13 +224,7 @@ function CostEstimator() {
             <label htmlFor="pilot-hourly">
               <span>Average downtime cost per hour</span>
               <strong>
-                <AnimatedNumber
-                  value={hourly}
-                  from={450}
-                  format={formatUsd}
-                  duration={300}
-                  ease="out(5)"
-                />
+                {formatUsd(hourly)}
               </strong>
             </label>
             <input
@@ -261,23 +248,11 @@ function CostEstimator() {
           <div className="estimator-out" aria-live="polite">
             <span className="mono-label">Estimated downtime exposure</span>
             <strong>
-              <AnimatedNumber
-                value={monthly}
-                from={monthly}
-                format={formatUsd}
-                duration={420}
-                ease="out(5)"
-              />
+              {formatUsd(monthly)}
               <span>/ month</span>
             </strong>
             <p>
-              <AnimatedNumber
-                value={annual}
-                from={annual}
-                format={formatUsd}
-                duration={460}
-                ease="out(5)"
-              />{' '}
+              {formatUsd(annual)}{' '}
               per year at your inputs.
             </p>
             <div
@@ -307,9 +282,6 @@ export function Pilot() {
   const gridRef = useScrollReveal<HTMLDivElement>({ y: 54, staggerStep: 90 });
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
-
-  const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
   useLayoutEffect(() => {
     if (submitted) return;
@@ -447,106 +419,34 @@ export function Pilot() {
   const isProd = typeof import.meta.env !== 'undefined' && import.meta.env.PROD;
 
   return (
-    <>
-      <Scene3D sceneType="audit" reducedMotion={reducedMotion} mobile={mobile} />
-
-      <nav className="nav">
-        <div className="container nav-inner">
-          <a href="/" className="brand" aria-label="FAULTLINE home" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }}>
-            <FaultlineMark size={21} title="FAULTLINE" />
-          </a>
-          <div className="nav-links">
-            <Link to="/workbench">Workbench</Link>
-            <Link to="/pricing">Pricing</Link>
-            <Link to="/pricing#faq">FAQ</Link>
-          </div>
-          <div className="nav-right">
-            <Link to="/pilot" className="nav-cta">Book a 14-Day Audit</Link>
-          </div>
-        </div>
-      </nav>
-
-      <div id="page-veil" className="page-veil" />
-
-      <main id="app">
-        <section className="hero">
-          <div className="hero-grid">
-            <div className="hero-copy">
-              <div className="eyebrow reveal">
-                <span className="eyebrow-idx">14-Day Audit</span>
-                Client conversion
-              </div>
-              <h1 className="reveal">
-                Book a 14-day<br />safety audit.
-              </h1>
-              <p className="page-lede reveal">
-                A calm, fixed-scope engagement for teams that need proof before they ship an
-                industrial AI assistant. We test your assets, your languages and your deployment
-                constraints, then hand you a pass / fail report you can take to leadership.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="section pilot-section reveal" aria-labelledby="pilot-deliverables-title">
+    <div className="hm hm-pilot">
+      <SiteHeader />
+      <main>
+        <section className="section pilot-section" aria-labelledby="pilot-heading">
           <div className="container pilot-grid" ref={gridRef}>
             <div className="pilot-left">
-              <div className="eyebrow">
-                <span className="eyebrow-idx">(01)</span>
-                What you get
-              </div>
-              <h2 id="pilot-deliverables-title">
-                Four deliverables.<br />Fourteen days.
-              </h2>
-              <p className="section-lede pilot-lede">
-                No open-ended consulting. Each week ends with a concrete artefact your engineering and
-                compliance teams can use.
+              <div className="eyebrow pilot-kicker">14-Day Safety Audit</div>
+              <h1 id="pilot-heading">Book a 14-day <em>safety audit</em>.</h1>
+              <p className="pilot-lede">
+                A fixed-scope test of your maintenance AI assistant on your own assets. Two binary
+                safety gates first, then a hand-scored diagnosis. You get a pass/fail report you can
+                take to leadership. This is testing, not safety certification.
               </p>
-
-              <ul className="pilot-deliverable-list" data-reveal>
-                <li>
-                  <Check size={13} /> Custom failure dataset from your assets
-                </li>
-                <li>
-                  <Check size={13} /> Deterministic safety-gate suite
-                </li>
-                <li>
-                  <Check size={13} /> Gap snapshot
-                </li>
-                <li>
-                  <Check size={13} /> Executive pass / fail report
-                </li>
-              </ul>
-
-              <ol className="pilot-timeline">
-                {deliverables.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <li className="pilot-step" key={item.index} data-reveal>
-                      <div className="pilot-step-top">
-                        <span className="pilot-step-index">{item.index}</span>
-                        <span className="pilot-step-days">{item.days}</span>
-                        <span className="pilot-step-icon">
-                          <Icon size={17} />
-                        </span>
-                      </div>
-                      <h3>{item.title}</h3>
-                      <p>{item.text}</p>
-                      <span className="pilot-step-output">{item.output}</span>
-                    </li>
-                  );
-                })}
-              </ol>
             </div>
 
             <div className="pilot-form-wrap">
               <div className="pilot-form-card">
                 <div className="form-demo-note" role="note">
-                  {env.formReady
-                    ? 'AUDIT INTAKE — requests are sent to the configured Web3Forms endpoint.'
-                    : isProd
-                      ? `Audit requests are temporarily unavailable. Email <a href="mailto:${env.contactEmail}">${env.contactEmail}</a>.`
-                      : 'Form not configured. Demo mode: submissions are not sent.'}
+                  {env.formReady ? (
+                    'Audit intake · sent to the configured Web3Forms endpoint.'
+                  ) : isProd ? (
+                    <>
+                      Audit requests are temporarily unavailable. Email{' '}
+                      <a href={`mailto:${env.contactEmail}`}>{env.contactEmail}</a>.
+                    </>
+                  ) : (
+                    'Form not configured. Demo mode: submissions are not sent.'
+                  )}
                 </div>
 
                 {submitted ? (
@@ -808,9 +708,36 @@ export function Pilot() {
           </div>
         </section>
 
+        <section className="section pilot-deliverables" aria-labelledby="pilot-deliverables-title">
+          <div className="container">
+            <div className="eyebrow"><span className="eyebrow-idx">(01)</span> What you get</div>
+            <h2 id="pilot-deliverables-title">Four deliverables. Fourteen days.</h2>
+            <p className="section-lede pilot-deliverables-lede">
+              A fixed-scope sequence from asset intake to an executive pass/fail report.
+            </p>
+            <ol className="pilot-timeline">
+              {deliverables.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li className="pilot-step" key={item.index}>
+                    <div className="pilot-step-top">
+                      <span className="pilot-step-index">{item.index}</span>
+                      <span className="pilot-step-days">{item.days}</span>
+                      <span className="pilot-step-icon"><Icon size={17} /></span>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>{item.text}</p>
+                    <span className="pilot-step-output">{item.output}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </section>
+
         <CostEstimator />
       </main>
-    </>
+    </div>
   );
 }
 

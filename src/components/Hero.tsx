@@ -406,7 +406,7 @@ function MotorDial() {
         ))}
       </div>
 
-      {/* Live three-phase oscilloscope drawn on a canvas: runs from first paint, never static. */}
+      {/* Live 3-phase oscilloscope drawn on a canvas: runs from first paint, never static. */}
       <div className="osc" aria-hidden="true">
         <canvas />
         <span className="osc-hud">

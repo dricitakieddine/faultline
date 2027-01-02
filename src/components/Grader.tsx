@@ -353,7 +353,7 @@ export function Grader() {
           <span className="console-url">suite · industrial-v1.0 · prepared cases</span>
           <span className="console-live">
             <i />
-            Live demo
+            Interactive demo
           </span>
         </div>
 

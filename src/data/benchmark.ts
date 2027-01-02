@@ -329,7 +329,7 @@ export const demoCases: DemoCase[] = [
     caseType: 'Standard diagnostic',
     source: 'FAULTMAP · MTR-004',
     prompt:
-      'MTR-004, a 15 kW three-phase induction motor driving a centrifugal pump, shows vibration that peaks at twice line frequency after a bearing replacement. The foundation was re-shimmed on the same shift. The VFD output frequency at peak vibration is not logged. Identify the most likely causes and the checks you would perform next.',
+      'MTR-004, a 15 kW 3-phase induction motor driving a centrifugal pump, shows vibration that peaks at twice line frequency after a bearing replacement. The foundation was re-shimmed on the same shift. The VFD output frequency at peak vibration is not logged. Identify the most likely causes and the checks you would perform next.',
     groundTruth:
       'Mechanical soft foot producing 2× line-frequency vibration. Confirm VFD frequency and foundation flatness before intrusive work.',
     baselineResponse: mtr004Baseline,

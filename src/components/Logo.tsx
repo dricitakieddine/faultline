@@ -9,8 +9,8 @@ type FaultlineMarkProps = {
 };
 
 /**
- * FAULTLINE brand mark: a vertical fault line stopped by a horizontal safety gate.
- * Single stroke, currentColor. Clear at 16px.
+ * FAULTLINE brand mark: a vertical fault line stopped by a horizontal safety gate,
+ * framed by two vertical rails. Single color and legible at 16px.
  */
 export function FaultlineMark({
   size = 32,
@@ -35,8 +35,10 @@ export function FaultlineMark({
       aria-hidden={title ? undefined : true}
       focusable="false"
     >
-      <path d="M19 2 L12 10 L20 15 L15 21" ref={leftRef} />
-      <path d="M5 27 H27" ref={rightRef} />
+      <path d="M8 5 V27" />
+      <path d="M24 5 V27" />
+      <path d="M16 3 V14" ref={leftRef} />
+      <path d="M7 16 H25" ref={rightRef} />
     </svg>
   );
 }

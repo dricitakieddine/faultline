@@ -1,10 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, beforeAll, afterAll, vi } from 'vitest';
 
-// Mock Scene3D to avoid canvas dependency in jsdom
-vi.mock('../components/Scene3D', () => ({
-  Scene3D: () => null,
-}));
-
 import { submitFormData, env, type FormValues } from '../pages/Pilot';
 
 const mockFetch = vi.fn() as any;
